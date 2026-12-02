@@ -16,7 +16,7 @@ install() {
 
 install ChmaraX/herdr-nvim                               e2ec32e7bbbb1eefd64363414b5806f84eedd6bc
 install devswha/ovis                                     c3361acb771b28c29b5a6b02cf9a536d250b0510
-install kryptamine/herdr-auto-title                      d01fe9f8d453120d17f6ea37845def420bcced9e
+install qu8n/herdr-automatic-rename                  a99754357fdea3119c430fd0cad822eef9047895
 install mattyan1053/herdr-compose                        008162eef69ca393ee329e57e5aed97ffbcfa554
 install mo-arvan/herdr-claude-auto-retry                 5c43811e3fd94f33e271c3550a378ce2d4bb43c2
 install nicosuave/memex                                  649355e4b442de9b63c24a3702f5c765233a84e4

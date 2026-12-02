@@ -227,6 +227,13 @@ rlog() {
   )
 }
 
+# herdr-automatic-rename: live tab naming hook (no-op outside herdr panes).
+# Globs the plugin's install dir, whose hashed name changes on every upgrade.
+for _f in $HOME/.config/herdr/plugins/github-installations/herdr-automatic-rename-*/*/checkout/shell/hook.zsh(N); do
+  source $_f; break
+done
+unset _f
+
 # Only surface startup time when it regresses past 500ms.
 if [[ -n "${ZSH_STARTUP_T0:-}" ]]; then
     _zsh_startup_ms=$(( (EPOCHREALTIME - ZSH_STARTUP_T0) * 1000 ))

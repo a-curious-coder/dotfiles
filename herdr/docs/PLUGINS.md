@@ -29,6 +29,8 @@ through Ovis, which does not show herdr panes, popups or sidebar badges:
 `herdr-sidebar`, `zenbu-labs.terminal-browser`, `termscope`, `triage`, `ohmyzsh.shell`,
 `cmc.iris` (unlinked; its repo stays).
 
+Note: `herdr.auto-title` was replaced on 2026-12-02 by `herdr-automatic-rename`, which does the same job.
+
 Note: `unit1.claude-usage` (Claude Usage) was installed, then removed.
 herdr's own built-in display already shows Claude usage. The plugin's
 sidebar row was a duplicate of that.
@@ -187,6 +189,33 @@ ln -s "$(mise which bun)" /opt/homebrew/bin/bun
 `/opt/homebrew/bin` was picked because the `herdr` program itself already
 runs from that folder. If a future plugin needs another `mise`-only tool,
 use the same fix: symlink that tool into `/opt/homebrew/bin`.
+
+## herdr-automatic-rename — Automatic Rename
+
+Source: `github:qu8n/herdr-automatic-rename`
+
+### Purpose
+
+This plugin names each tab after its work. A shell tab gets the directory,
+branch and program. An agent tab gets the task that the agent reports. Each
+named agent also shows its name on its pane border.
+
+### Setup on this machine
+
+1. The zsh hook is in `zsh/.zshrc`. It renames the tab when a command starts.
+   It does nothing outside a herdr pane.
+2. `prompt_new_tab_name = false` is set in `config.toml`. A typed tab name
+   stops automatic naming for that tab.
+3. The settings file is
+   `herdr/.config/herdr/plugins/config/herdr-automatic-rename/config.sh`.
+   Jump-number prefixes (`[2] api`) are off, because Ovis does not use them.
+
+### How to use it
+
+1. To see why a tab has its name, run:
+   `herdr plugin action invoke herdr-automatic-rename.doctor`
+2. To put a renamed tab back on automatic naming, run:
+   `herdr plugin action invoke herdr-automatic-rename.reset`
 
 ## New keybindings added for this setup
 
