@@ -34,9 +34,11 @@ This fetches the current registry, prints the top N plugins by star count
    (`jq -r '.plugins[] | ...'` on the cached JSON) before recommending a
    swap — star count alone isn't capability.
 3. **Gaps worth filling** — high-star registry plugins with no installed
-   counterpart, relevant to this user's actual workflow (git/worktree/agent
-   monitoring/tmux-like navigation — see `herdr/.config/herdr/config.toml`
-   for what's already bound to keys).
+   counterpart, relevant to this user's actual workflow. herdr is used mostly
+   through Ovis, which does not show herdr panes, popups, sidebar badges or
+   keybindings. Recommend only plugins that work in the background (their
+   `herdr-plugin.toml` has `[[events]]` or `[[startup]]` and does not need a
+   pane to be useful). Skip worktree plugins: worktrees are not used.
 
 ## Step 3: Report, don't auto-install
 
