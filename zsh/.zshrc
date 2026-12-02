@@ -227,6 +227,10 @@ rlog() {
   )
 }
 
+# Personal tailnet: second (userspace) tailscaled run by LaunchAgent com.callum.tailscale-work.
+# The folder and label keep the old "work" name; the work tailnet is on plain `tailscale`.
+alias tsp='tailscale --socket="$HOME/.local/share/tailscale-work/tailscaled.sock"'
+
 # herdr-automatic-rename: live tab naming hook (no-op outside herdr panes).
 # Globs the plugin's install dir, whose hashed name changes on every upgrade.
 for _f in $HOME/.config/herdr/plugins/github-installations/herdr-automatic-rename-*/*/checkout/shell/hook.zsh(N); do
