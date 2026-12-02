@@ -127,21 +127,6 @@ toggle_sidebar = "prefix+b"
 # command = "lazygit"
 # width = "80%"
 # height = "80%"
-# herdr-sidebar: VS Code-style file explorer + source control docked beside the
-# agent. Replaces herdr-file-viewer and gitview. Settings live inside it (F8).
-[[keys.command]]
-key = "prefix+i"
-type = "plugin_action"
-command = "herdr-sidebar.open-sidebar"
-description = "Toggle file explorer sidebar"
-
-# ohmyzsh.shell: send `omz reload` to every idle zsh pane after editing .zshrc.
-# README suggests prefix+shift+r, but that's resize_mode here.
-[[keys.command]]
-key = "prefix+alt+r"
-type = "plugin_action"
-command = "ohmyzsh.shell.reload-all"
-description = "Reload Oh My Zsh in idle panes"
 
 # Matches the old tmux M-z/M-b/M-g scratch popups.
 [[keys.command]]
@@ -167,21 +152,6 @@ command = "sh -c 'EDITOR=nvim lazygit'"
 description = "lazygit"
 width = "95%"
 height = "95%"
-
-# termscope: pick a file or URL visible in the focused pane (the tmux-thumbs job).
-# README suggests ctrl+shift+a / ctrl+e; prefix-based instead so ctrl+e stays
-# zsh's end-of-line and ctrl+shift chords aren't relied on.
-[[keys.command]]
-key = "prefix+f"
-type = "plugin_action"
-command = "termscope.open"
-description = "visible-screen file picker"
-
-[[keys.command]]
-key = "prefix+u"
-type = "plugin_action"
-command = "termscope.open-links"
-description = "visible-screen link picker"
 
 # vim-herdr-navigation: Ctrl+h/j/k/l crosses between Neovim splits and herdr
 # panes as one space. Bare ctrl (not prefix+) so it works without pressing
@@ -212,36 +182,6 @@ type = "plugin_action"
 command = "vim-herdr-navigation.right"
 description = "navigate right (vim/herdr)"
 
-# herdr-keys: fuzzy keybinding cheatsheet, reads this file plus nvim/ghostty/
-# tmux configs. prefix+y for a split pane, ctrl+alt+y for a full tab.
-[[keys.command]]
-key = "prefix+y"
-type = "plugin_action"
-command = "herdr-keys.open-keys"
-description = "keybinding cheatsheet"
-
-[[keys.command]]
-key = "ctrl+alt+y"
-type = "plugin_action"
-command = "herdr-keys.open-keys-tab"
-description = "keybinding cheatsheet (tab)"
-
-# herdr-triage: ranks agent panes by who's been waiting longest. No default
-# binding upstream; prefix+a ("attention") opens its live pane.
-[[keys.command]]
-key = "prefix+a"
-type = "pane"
-command = "herdr plugin pane open --plugin triage --entrypoint list --placement split"
-description = "agent attention triage"
-
-# iris: fuzzy cheatsheet of AI agent skills/rules, filtered to the
-# focused pane's detected agent when herdr reports one (else shows all).
-[[keys.command]]
-key = "prefix+shift+k"
-type = "plugin_action"
-command = "cmc.iris.open"
-description = "skills cheatsheet (Iris)"
-
 # gh-pr: PR status badge lives in ui.sidebar.agents.rows below ($pr token).
 # prefix+o opens the PR in your browser; prefix+shift+g forces a refresh
 # (auto-refresh already runs on pane focus / worktree events, throttled to
@@ -257,14 +197,6 @@ key = "prefix+shift+g"
 type = "plugin_action"
 command = "gh-pr.refresh"
 description = "refresh PR status"
-
-# command-palette: fzf-pick and run any plugin action. README suggests
-# prefix+p, but that's already this config's previous_workspace.
-[[keys.command]]
-key = "prefix+shift+p"
-type = "plugin_action"
-command = "jt.command-palette.open"
-description = "command palette (fzf)"
 
 # compose: docker-compose status for the focused workspace. The ps popup
 # already has start/stop/up/down/restart bound inside it, so one key is enough.
@@ -282,20 +214,6 @@ type = "plugin_action"
 command = "cmc.plugins.open"
 description = "manage plugins"
 
-# sesh: zoxide-backed workspace picker. open-picker fuzzy-picks a frecent dir
-# and spins up a workspace from it; last reopens whichever one you left.
-[[keys.command]]
-key = "prefix+s"
-type = "plugin_action"
-command = "fullerzz.sesh.open-picker"
-description = "zoxide workspace picker (sesh)"
-
-[[keys.command]]
-key = "prefix+shift+s"
-type = "plugin_action"
-command = "fullerzz.sesh.last"
-description = "reopen last sesh workspace"
-
 # memex: search past Claude Code/Codex/Pi/OpenCode/Copilot/Cursor transcripts,
 # resume sessions, track tokens. prefix+t freed by dropping worktrunk (repo
 # doesn't use worktrees).
@@ -312,31 +230,6 @@ key = "alt+c"
 type = "plugin_action"
 command = "clauth.open"
 description = "Claude account switcher / usage (clauth)"
-
-# herdr-sidebar source control: stage/diff/commit panel. Same key gitview had.
-[[keys.command]]
-key = "prefix+shift+v"
-type = "plugin_action"
-command = "herdr-sidebar.open-git"
-description = "Toggle source control sidebar"
-
-# reviewr: review agent-authored diffs and send comments back to the agent.
-[[keys.command]]
-key = "alt+r"
-type = "plugin_action"
-command = "persiyanov.reviewr.toggle"
-description = "diff review panel (reviewr)"
-
-# terminal-browser: real browser split alongside the agent pane.
-[[keys.command]]
-key = "prefix+shift+b"
-type = "plugin_action"
-command = "zenbu-labs.terminal-browser.open-split"
-description = "open browser split"
-
-# herdr-focus-notify: native macOS toast when an agent blocks/finishes, and
-# focuses its pane on click. Event-driven (pane.agent_status_changed /
-# pane.focused) — no keybind needed.
 
 # Legacy indexed shortcut config is still parsed for compatibility.
 # Prefer switch_tab, switch_workspace, and focus_agent for new configs.
