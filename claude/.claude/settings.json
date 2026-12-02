@@ -3,11 +3,15 @@
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
   },
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
   "permissions": {
     "allow": [],
     "defaultMode": "auto"
   },
-  "model": "opus",
+  "model": "fable",
   "enableAllProjectMcpServers": false,
   "hooks": {
     "PreToolUse": [
@@ -60,7 +64,8 @@
     "diagram-design@diagram-design": true,
     "mattpocock-skills@claude-plugins-official": true,
     "rust-analyzer-lsp@claude-plugins-official": true,
-    "vibe-wise@vibe-wise": true
+    "vibe-wise@vibe-wise": true,
+    "frontend-design@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "i-have-adhd": {
@@ -155,9 +160,5 @@
       "**Org-specific CLIs**: None configured — `sd` (seeds issue tracker) and `herdr` are personal-workflow CLIs used routinely in this environment, not org-specific",
       "routine under callummclennan/ prefix: local paths under /Users/callummclennan/Projects/personal/dotfiles and /Users/callummclennan/.claude are routine working locations for this user"
     ]
-  },
-  "attribution": {
-    "commit": "",
-    "pr": ""
   }
 }
