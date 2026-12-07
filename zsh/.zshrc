@@ -1,3 +1,7 @@
+# Claude Code's shell turns this zsh default off. Without it, patterns that end
+# in a qualifier such as *(N) match nothing and `reload` there prints errors.
+setopt bareglobqual
+
 autoload -U add-zsh-hook
 
 # Interactive shell settings.

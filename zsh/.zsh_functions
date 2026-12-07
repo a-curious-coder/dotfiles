@@ -325,6 +325,10 @@ llamad() {
 # would otherwise shadow gh's stored account login everywhere. Strip it so gh
 # always uses the stored login (work by default; personal repos override via
 # GH_CONFIG_DIR in ~/Projects/personal/.envrc).
+# direnv does not run in non-interactive shells (agents, scripts), so the
+# function also picks the personal login by folder.
 gh() {
-    GITHUB_TOKEN= GH_TOKEN= command gh "$@"
+    local d=${GH_CONFIG_DIR:-$HOME/.config/gh}
+    [[ $PWD == $HOME/Projects/personal/* ]] && d=$HOME/.config/gh-personal
+    GITHUB_TOKEN= GH_TOKEN= GH_CONFIG_DIR=$d command gh "$@"
 }
