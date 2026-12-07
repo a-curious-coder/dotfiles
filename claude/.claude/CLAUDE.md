@@ -15,6 +15,8 @@
 ## Skill routing
 Callum only starts `/prep-card` himself. When one of these moments appears, name the one skill in one line and ask before running it:
 - Asks what to work on → `next-card`. Starts a Jira card → `prep-card`.
+- A plan is drafted but not yet agreed → `grilling`.
+- A bug in code Callum wrote → offer "I explain the cause, you fix it" (`guided-build`) before fixing it.
 - An agreed plan exists → `implement-plan`. Changes exist but careful was off → `careful-check`.
 - About to commit or open a PR → `teach-back`, then `code-review`.
 - Its AI review came back clean → `ready-for-review`.
