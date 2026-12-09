@@ -47,7 +47,8 @@ After work that changes something (file edits, installs, system config, commits)
 
 ## Obsidian vault (`~/Desktop/the-vault`)
 - Read `Vault style guide.md` at the vault root before writing or editing a note.
-- Engineering-judgment calls (code shape, comments, review, PR communication): consult the hub note "Engineering taste comes from corrected mistakes, not abstract rules.md". Add a new child note there, not here, when a correction or confirmation happens on a project.
+- Coding preferences live in the hub note "Engineering taste comes from corrected mistakes, not abstract rules.md"; the `my-taste` skill loads it. When a preference fits the work badly, write its Warning / Problem / Alternative lines before you continue, then do what Callum chooses. Record each correction or confirmation in that note, not here.
+- Saved links are `References/` notes with category `[[Resources]]`. Look there before a web search for a tool or a reference. The `save-resources` skill files new links.
 - Recipes: when mid-task you hit a named process you had no context on, and working it out took real effort (not one grep or file read), save it as a vault note, not in the memory dir. Skip anything derivable on demand.
   - Evergreen note in the vault root; title is a full statement ("Rotate staging DB credentials without downtime").
   - Frontmatter: `categories: ["[[Guides]]"]`, `topics:` for the system, `tags: [ai-drafted]` (mandatory), `source:` a wikilink to what triggered it.

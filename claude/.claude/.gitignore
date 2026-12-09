@@ -10,8 +10,13 @@
 !commands/
 !hooks/
 !hooks/*.sh
+!hooks/my-taste.py
 !skills/
 !skills/youtube-insights/
 !skills/youtube-insights/SKILL.md
 !skills/start-runtime/
 !skills/start-runtime/SKILL.md
+!skills/my-taste/
+!skills/my-taste/SKILL.md
+!skills/save-resources/
+!skills/save-resources/SKILL.md
