@@ -1,4 +1,4 @@
-cached_init /opt/homebrew/bin/brew shellenv
+[[ -x /opt/homebrew/bin/brew ]] && cached_init /opt/homebrew/bin/brew shellenv
 [[ -d "$HOME/.local/share/mise/shims" ]] && export PATH="$HOME/.local/share/mise/shims:$PATH"
 
 # Added by Toolbox App
@@ -6,7 +6,7 @@ cached_init /opt/homebrew/bin/brew shellenv
 
 if [[ -z "${TMUX:-}" ]]; then
   # Avoid startup lock contention from implicit `pyenv rehash`.
-  cached_init pyenv init --path --no-rehash
+  (( $+commands[pyenv] )) && cached_init pyenv init --path --no-rehash
 fi
 
 # Added by Obsidian
