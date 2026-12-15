@@ -3,7 +3,10 @@
 # .obsidian/plugins files, regardless of which agent/session/cwd triggered it.
 # Covers Read, Grep, and any Bash command that names a vault path.
 # Fails closed: if it cannot parse its input, it blocks (exit 2).
-VAULT="$HOME/Desktop/the-vault"
+# ALIAS is the path every rule and skill uses. CLAUDE_VAULT names the real folder
+# when ALIAS is only a link to it (Windows: a junction to ~/Documents/my-vault).
+ALIAS="$HOME/Desktop/the-vault"
+VAULT="${CLAUDE_VAULT:-$ALIAS}"
 
 command -v jq >/dev/null 2>&1 || { echo "vault-private-guard: jq not found, blocking to be safe" >&2; exit 2; }
 
@@ -54,15 +57,19 @@ check() {
 input=$(cat)
 tool=$(printf '%s' "$input" | jq -r '.tool_name // empty') || { echo "vault-private-guard: bad hook input, blocking" >&2; exit 2; }
 cwd=$(printf '%s' "$input" | jq -r '.cwd // empty')
+command -v cygpath >/dev/null 2>&1 && [ -n "$cwd" ] && cwd=$(cygpath -u "$cwd")
 
 # Resolve a path the way the tool will: ~ and relative-to-cwd.
 resolve() {
   local p="$1"
   case "$p" in
     "~"/*) p="$HOME/${p#\~/}" ;;
-    /*) ;;
+    /*|[A-Za-z]:*) ;;  # C:\x and C:/x are absolute too
     *) [ -n "$cwd" ] && p="$cwd/$p" ;;
   esac
+  # Windows: C:\x and C:/x become /c/x, and the alias maps to the real folder.
+  command -v cygpath >/dev/null 2>&1 && p=$(cygpath -u "$p" 2>/dev/null || printf '%s' "$p")
+  case "$p" in "$ALIAS"|"$ALIAS"/*) p="$VAULT${p#"$ALIAS"}" ;; esac
   printf '%s' "$p"
 }
 
@@ -81,7 +88,7 @@ case "$tool" in
       is_plugin_file "$path" && block_plugin "$path"
       pattern=$(printf '%s' "$input" | jq -r '.tool_input.pattern // empty')
       while IFS= read -r f; do
-        is_private "$f" && block "$f (matched by grep in $path)"
+        f=$(resolve "$f"); is_private "$f" && block "$f (matched by grep in $path)"
       done < <(rg -l --no-messages -- "$pattern" "$path" 2>/dev/null)
     fi
     ;;

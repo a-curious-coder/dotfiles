@@ -26,3 +26,6 @@
 !skills/focus-read/SKILL.md
 !skills/youtube-channel-videos/
 !skills/youtube-channel-videos/**
+!hooks/*.ps1
+!hooks/speak.config.json
+!hooks/speak.pronunciations.txt

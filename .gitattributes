@@ -1,3 +1,7 @@
 .seeds/issues.jsonl merge=union
 .seeds/templates.jsonl merge=union
 .seeds/plans.jsonl merge=union
+# Scripts run under bash and python on every OS: keep LF even when core.autocrlf is on.
+*.sh text eol=lf
+*.py text eol=lf
+*.mjs text eol=lf

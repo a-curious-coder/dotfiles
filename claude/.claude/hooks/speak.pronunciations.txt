@@ -1,0 +1,7 @@
+# Pronunciation fixes for the voice. One rule per line:  regex => respelling
+# The respelling must be exactly as long as the matched text (so word highlighting stays aligned).
+# Use $1 etc. to keep captured text. Lines starting with # are ignored. Edits apply to the next sentence.
+
+# "live" as an adjective (live data, is live, went live) -> rhymes with "five"
+(?i)\b(is|are|was|were|be|go|goes|going|went|gone|now|stay|stays|staying|it's|isn't|also|already|currently|fully|truly) (live)\b => $1 lyve
+(?i)\blive(?= (data|update|updates|preview|reload|server|site|view|session|demo|audio|reader|window|link|mode|edit|editing|speech|output|text)\b) => lyve
