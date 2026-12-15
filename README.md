@@ -38,6 +38,8 @@ stow llama opencode
 
 Remove a package with `stow -D <package>`.
 
+On Windows there is no stow and symlinks need admin rights. Run `scripts/claude-windows.sh` in Git Bash to set up the `claude` package.
+
 Full install options live in [SETUP.md](SETUP.md); day-to-day commands in
 [docs/operations.md](docs/operations.md).
 
