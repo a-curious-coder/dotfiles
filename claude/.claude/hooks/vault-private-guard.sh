@@ -7,10 +7,21 @@ VAULT="$HOME/Desktop/the-vault"
 
 command -v jq >/dev/null 2>&1 || { echo "vault-private-guard: jq not found, blocking to be safe" >&2; exit 2; }
 
+# Exception (Callum, 2026-12-07): the training files under health/ stay readable so
+# Claude can keep them current. Every other health note stays blocked.
+is_training_file() {
+  case "$1" in *..*) return 1 ;; esac  # no escaping the allowed folders with ../
+  case "$1" in
+    "$VAULT"/health/fitness/*|"$VAULT"/health/records/issues-register.md|"$VAULT"/health/records/injuries/*) return 0 ;;
+  esac
+  return 1
+}
+
 is_private() {
   local f="$1"
   [ -f "$f" ] || return 1
   case "$f" in "$VAULT"/*) ;; *) return 1 ;; esac
+  is_training_file "$f" && return 1
   awk '/^---$/{n++; next} n==1' "$f" | grep -qE '^\s*-\s*private\s*$|^\s*private\s*:\s*true\s*$'
 }
 

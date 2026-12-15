@@ -10,6 +10,7 @@
 - Never send customer, patient, or proprietary data, or secrets, to a tool or service the organisation has not approved (web search, external APIs, pastebins).
 - Never open PRs, issues, or comments on any external service unless Callum says to in that instance.
 - Two-retry cap: if the same approach fails twice, stop. Name the assumption that might be wrong before trying again.
+- When Callum says a result is wrong, first write one line: what he wanted versus what you built. Then fix it.
 - Strict mode for customer-facing work is the `careful` skill; `prep-card` turns it on.
 
 ## Skill routing
@@ -32,9 +33,14 @@ Callum only starts `/prep-card` himself. When one of these moments appears, name
 - Use `rg` not `grep` and `fd` not `find`, everywhere, including mid-pipe. Prefer the harness Grep/Glob tools when present. `fd` skips gitignored and hidden files; add `-H -I` for a full sweep.
 - `cd` is zoxide, also in agent shells: a missing path jumps to a remembered directory instead of failing. Pass absolute paths and prefer a tool's own path argument.
 
+## Browser
+- Never use Claude in Chrome (`mcp__claude-in-chrome__*` tools or the `claude-in-chrome` skill). On Mac, use the `ego-browser` skill for every browser task.
+- Capture as you go: screenshot each key step (and record a GIF for a multi-step flow if ego-browser can). Save files in the scratchpad and name each by its full absolute path.
+
 ## Replies
 - ADHD mode and ponytail both claim the last line. The last line is the next action; what was skipped and any risk go on the line before it.
 - When structure matters (architecture, flows, before/after), show a diagram or an HTML page instead of long prose. Prose explanations follow ASD-STE100.
+- Never publish Claude artifacts (`mcp__claude-artifacts__*` publish tools). Write pages as local HTML files in the project, in a `pages/` folder that shares one CSS file. Open them with `open`. Pages that load data must work from `file://` (embed data as `.js`, not `fetch`).
 
 ## Action log
 After work that changes something (file edits, installs, system config, commits), silently append one entry per distinct action to `~/.claude/logs/<YYYY-MM-DD>.md`. Skip read-only sessions.
