@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follower Arm Assembly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="viewer">
+<nav class="pages"><a href="index.html">Home</a><a href="lessons.html">Lessons</a><a href="review.html">Design review</a><a href="spec.html">Specification</a><a href="simulator.html">Simulator</a><a href="fit.html">Fit viewer</a><a href="bay.html">Power hub bay</a><a href="plate.html">Leader plate</a><a href="hand.html">Leader hand</a><a href="idler.html">Idler measurements</a><a href="drawings.html" aria-current="page">Drawings v1</a></nav>
+<div class="sheet-wrap">
+<div class="sheet"><div class="inner">
+  <header>
+    <div>
+      <h1>Follower arm</h1>
+      <div class="meta"><span>Assembly</span><span>frame.scad, arm_item()</span><span>Working pose: J2 55°, J3 −80°, J4 −10°, jaws open 25°</span><span>5 servos</span></div>
+    </div>
+    <div class="proj">Leader-follower arm<div class="meta">General arrangement · follower</div></div>
+  </header>
+
+  <div class="views" style="grid-template-columns: 700px 300px 1fr">
+    <div class="view" id="v-top" style="grid-column:1;grid-row:1;width:700px;height:250px;align-self:end"><h3>TOP</h3></div>
+    <div class="view" id="v-iso" style="grid-column:2;grid-row:1;width:300px;height:250px;align-self:end"><h3>ISOMETRIC</h3></div>
+    <div class="partsbox" style="grid-column:3;grid-row:1">
+      <h4>Parts list</h4>
+      <table class="parts">
+        <thead><tr><th>#</th><th>Part</th><th>Qty</th><th>Material</th></tr></thead>
+        <tbody>
+          <tr><td class="n">1</td><td><a href="base-drawing.html">Base</a></td><td class="q">1</td><td>PETG</td></tr>
+          <tr><td class="n">2</td><td><a href="turret-drawing.html">Turret</a></td><td class="q">1</td><td>PETG</td></tr>
+          <tr><td class="n">3</td><td><a href="link-drawing.html">Link</a> (upper arm, forearm)</td><td class="q">2</td><td>PETG</td></tr>
+          <tr><td class="n">4</td><td><a href="tool_link-drawing.html">Tool link</a></td><td class="q">1</td><td>PETG</td></tr>
+          <tr><td class="n">5</td><td><a href="jaw_fixed-drawing.html">Fixed jaw</a></td><td class="q">1</td><td>PETG</td></tr>
+          <tr><td class="n">6</td><td><a href="jaw_moving-drawing.html">Moving jaw</a></td><td class="q">1</td><td>PETG</td></tr>
+          <tr><td class="n">7</td><td>Dynamixel XM430-W350, J1–J4</td><td class="q">4</td><td>bought</td></tr>
+          <tr><td class="n">8</td><td>Dynamixel XM430-W210, gripper</td><td class="q">1</td><td>bought</td></tr>
+          <tr><td class="n">9</td><td>U2D2 Power Hub Board</td><td class="q">1</td><td>bought</td></tr>
+          <tr><td class="n">10</td><td><a href="idler.html">Idler horn set HN12-I101</a>, J2–J4</td><td class="q">3</td><td>bought</td></tr>
+          <tr><td class="n"></td><td>Screw M2 × 6</td><td class="q">64</td><td>steel</td></tr>
+          <tr><td class="n"></td><td>Screw M2.5 × 6</td><td class="q">32</td><td>steel</td></tr>
+          <tr><td class="n"></td><td>Hub screw, M2.5 or M3</td><td class="q">4</td><td>steel</td></tr>
+          <tr><td class="n"></td><td>Table clamp</td><td class="q">2</td><td>bought</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="view" id="v-front" style="grid-column:1;grid-row:2;width:700px;height:470px"><h3>FRONT</h3><div class="sub">horn side</div><div class="projsym"><svg width="26" height="18"><circle cx="9" cy="9" r="7" fill="none" stroke="#6b747b"/><circle cx="9" cy="9" r="3" fill="none" stroke="#6b747b"/></svg><svg width="34" height="18"><path d="M2 4 L32 1 V17 L2 14 Z" fill="none" stroke="#6b747b"/></svg>third angle</div></div>
+    <div class="view" id="v-right" style="grid-column:2;grid-row:2;width:300px;height:470px"><h3>RIGHT</h3><div class="sub">gripper end</div></div>
+    <div class="notes" style="grid-column:3;grid-row:2">
+      <div><h4>Arrangement</h4><p>J1 turns the turret on the base. J2, J3 and J4 lift; links are 110, 110 and 66 mm axis to axis; each link is a fork held by the horn and the idler of one servo. Screw counts come from the Fixing notes on the part sheets.</p></div>
+      <div><h4>Wiring</h4><p>One chain through the hub carries data and 12 V to all 10 servos: follower IDs 1–5, then leader IDs 11–15.</p></div>
+      <div><h4>Not confirmed</h4><p>Servo models: the spec puts W350 on J1–J4, but the README chain on 9 Dec reads W210 for IDs 1–4 and W350 for ID 5. Hub screw thread. Armour shells are not shown (no STL yet).</p></div>
+      <div style="border:0"><h4>Revisions</h4><p>v1 · 2026-12-12 · first drawing</p></div>
+    </div>
+  </div>
+
+  <div class="titleblock">
+    <div><b>PROJECT</b>Leader-follower arm</div>
+    <div><b>PART</b>follower arm assembly</div>
+    <div><b>MATERIAL</b>see parts list</div>
+    <div><b>QTY</b>1</div>
+    <div><b>SCALE</b>1.6 px : 1 mm</div>
+    <div><b>UNITS</b>mm</div>
+    <div><b>SOURCE</b>frame/frame.scad</div>
+    <div><b>DATE</b>2026-12-12</div>
+    <div><b>SHEET</b>1 / 1</div>
+  </div>
+</div></div>
+</div>
+
+<script src="parts/asm_base.js"></script><script src="parts/asm_hub.js"></script><script src="parts/asm_j1.js"></script><script src="parts/asm_turret.js"></script>
+<script src="parts/asm_j2.js"></script><script src="parts/asm_link1.js"></script><script src="parts/asm_j3.js"></script><script src="parts/asm_link2.js"></script>
+<script src="parts/asm_j4.js"></script><script src="parts/asm_tool_link.js"></script><script src="parts/asm_grip_servo.js"></script>
+<script src="parts/asm_jaw_fixed.js"></script><script src="parts/asm_jaw_moving.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="drawing.js"></script>
+<script>
+// Assembled follower from frame.scad arm_item(): J1 axis vertical at x = y = 0, the arm in the working pose in the XZ plane.
+const BOUGHT = 0x5d646c, HUB = 0x5b7fc4;
+const D = drawing([
+  { name: "asm_base" }, { name: "asm_turret" }, { name: "asm_link1" }, { name: "asm_link2" }, { name: "asm_tool_link" },
+  { name: "asm_jaw_fixed" }, { name: "asm_jaw_moving" }, { name: "asm_hub", color: HUB },
+  ...["j1", "j2", "j3", "j4", "grip_servo"].map((n) => ({ name: "asm_" + n, color: BOUGHT })),
+], { scale: 1.6 });
+
+// FRONT: from -Y, X right, Z up. Joint axes in the working pose (x, z), from frame.scad.
+const F = D.view("v-front", [0, -1, 0], [0, 0, 1]);
+const AX = { J2: [0, 43.95], J3: [63.09, 134.06], J4: [162.79, 87.57], G: [216.85, 49.71] };
+for (const k in AX) D.centre(F, F.P(AX[k][0], 0, AX[k][1]), 8);
+D.leader(F, F.P(...[AX.J2[0], 0, AX.J2[1]]), -46, -30, "J2 55°");
+D.leader(F, F.P(...[AX.J3[0], 0, AX.J3[1]]), -40, -14, "J3 −80°");
+D.leader(F, F.P(...[AX.J4[0], 0, AX.J4[1]]), 46, -40, "J4 −10°");
+D.balloon(F, F.P(-95, 0, -37), -10, -46, 1);
+D.balloon(F, F.P(8, 0, 12), -46, -20, 2);
+D.balloon(F, F.P(25, 0, 85), -46, 0, 3);
+D.balloon(F, F.P(110, 0, 118), 0, -50, 3);
+D.balloon(F, F.P(185, 0, 75), 40, -30, 4);
+D.balloon(F, F.P(28, 0, -12), 30, 34, 7);
+D.balloon(F, F.P(245, 0, 10), 34, 24, 5);
+D.balloon(F, F.P(255, 0, 50), 34, -24, 6);
+D.dim(F, F.P(-113.15, 0, -39), F.P(264.82, 0, -39), "below", 24, "378");
+D.dim(F, F.P(0, 0, -39), F.P(264.82, 0, -39), "below", 48, "J1 axis to jaw tip 264.8");
+D.dim(F, F.P(-113.15, 0, 151.45), F.P(-113.15, 0, -39), "left", 20, "190.5");
+
+// TOP: from above, X right, Y up.
+const T = D.view("v-top", [0, 0, 1], [0, 1, 0]);
+D.dim(T, T.P(264.82, -55, 0), T.P(264.82, 55, 0), "right", 20, "110");
+D.balloon(T, T.P(-60, 10, 0), -20, -60, 9);
+D.balloon(T, T.P(63, 17, 0), 0, -64, 10);
+D.balloon(T, T.P(207, 15, 0), 0, -70, 8);
+
+// RIGHT: from +X, Y right, Z up.
+const R = D.view("v-right", [1, 0, 0], [0, 0, 1]);
+D.dim(R, R.P(0, -55, -39), R.P(0, 55, -39), "below", 22, "110");
+
+// ISOMETRIC: from the base side, so the arm reaches away from the reader.
+D.view("v-iso", [-1, -1.4, 1], [0, 0, 1], { scale: 0.66 });
+</script>
+</body>
+</html>

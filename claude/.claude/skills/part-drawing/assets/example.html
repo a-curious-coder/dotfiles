@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trigger Drawing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="viewer">
+<nav class="pages"><a href="index.html">Home</a><a href="lessons.html">Lessons</a><a href="review.html">Design review</a><a href="spec.html">Specification</a><a href="simulator.html">Simulator</a><a href="fit.html">Fit viewer</a><a href="bay.html">Power hub bay</a><a href="plate.html">Leader plate</a><a href="hand.html">Leader hand</a><a href="idler.html">Idler measurements</a><a href="trigger-drawing.html" aria-current="page">Trigger drawing</a><a href="handle-drawing.html">Handle drawing</a></nav>
+<div class="sheet-wrap">
+<div class="sheet"><div class="inner">
+  <header>
+    <div>
+      <h1>Trigger</h1>
+      <div class="meta"><span>frame.scad, part="trigger"</span><span>frame/trigger.stl</span><span>Black PLA, 3D printed</span><span>Leader hand</span></div>
+    </div>
+    <div class="proj">Leader-follower arm<div class="meta">Leader arm · gripper input</div></div>
+  </header>
+
+  <div class="views">
+    <div class="view" id="v-top" style="grid-column:1;grid-row:1;width:330px;height:260px"><h3>TOP</h3></div>
+    <div class="view" id="v-iso" style="grid-column:3;grid-row:1 / span 2;width:360px;height:560px"><h3 style="bottom:40px">ISOMETRIC</h3></div>
+    <div class="view" id="v-sec" style="grid-column:4;grid-row:1;width:330px;height:260px"><h3>SECTION A-A</h3><div class="sub">horizontal cut through the finger pad, seen from above</div></div>
+    <div class="view" id="v-front" style="grid-column:1;grid-row:2;width:330px;height:380px"><h3>FRONT</h3><div class="sub">horn side</div></div>
+    <div class="view" id="v-right" style="grid-column:2;grid-row:2;width:320px;height:380px"><h3>RIGHT</h3>
+      <div class="projsym"><svg width="26" height="18"><circle cx="9" cy="9" r="7" fill="none" stroke="#6b747b"/><circle cx="9" cy="9" r="3" fill="none" stroke="#6b747b"/></svg><svg width="34" height="18"><path d="M2 4 L32 1 V17 L2 14 Z" fill="none" stroke="#6b747b"/></svg>third angle</div></div>
+    <div class="notes">
+      <div><h4>Function</h4><p>The index finger pulls the pad back toward the grip. The trigger turns about 13° on the gripper servo, then the pad touches the grip, which is the stop. No spring: the servo pushes the trigger open with a small set current.</p></div>
+      <div><h4>Print</h4><p>Black PLA · outer face down (the export turns it 90°) · one plate with the grip: 1 h 18 min, 44 g · solid volume <span id="vol">…</span> cm³</p></div>
+      <div><h4>Fixing</h4><p>8 × M2 × 6 into the gripper servo horn, on Ø16. 3.2 mm web under each head leaves 2.8 mm of thread in the horn.</p></div>
+      <div><h4>Not confirmed</h4><p>PLA fits are not tested; the holes use the PETG sizes.</p></div>
+      <div style="border:0"><h4>Revisions</h4><p>A · 2026-12-10 · trigger.stl exported</p></div>
+    </div>
+  </div>
+
+  <div class="titleblock">
+    <div><b>PROJECT</b>Leader-follower arm</div>
+    <div><b>PART</b>trigger</div>
+    <div><b>MATERIAL</b>Black PLA</div>
+    <div><b>QTY</b>1</div>
+    <div><b>SCALE</b>4 px : 1 mm</div>
+    <div><b>UNITS</b>mm</div>
+    <div><b>SOURCE</b>frame/frame.scad</div>
+    <div><b>DATE</b>2026-12-10</div>
+    <div><b>SHEET</b>1 / 1</div>
+  </div>
+</div></div>
+</div>
+
+<script src="parts/view_trigger.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="drawing.js"></script>
+<script>
+const D = drawing("view_trigger");
+const SEC_Z = -40;   // section A-A height, through the finger pad
+const c45 = Math.SQRT1_2;
+document.getElementById("vol").textContent = (D.volume / 1000).toFixed(1);
+
+// FRONT: looking from the horn side (+Y), X right, Z up.
+const F = D.view("v-front", [0, -1, 0], [0, 0, 1]);
+D.centre(F, F.P(0, 0, 0), 68);
+D.dim(F, F.P(-13, 0, 0), F.P(24, 0, -46), "below", 42, "37");
+D.dim(F, F.P(0, 0, 13), F.P(16, 0, -50), "left", 30, "63");
+D.dim(F, F.P(24, 0, -30), F.P(24, 0, -50), "right", 46, "20");
+D.leader(F, F.P(8 * c45, 0, 8 * c45), 40, -40, "8 × Ø2.4 on Ø16");
+D.leader(F, F.P(-4.75 * c45, 0, -4.75 * c45), -16, 38, "Ø9.5 hub");
+D.leader(F, F.P(-13 * c45, 0, 13 * c45), -6, -26, "R13");
+D.sectionLine(F, F.P(-20, 0, SEC_Z), F.P(28, 0, SEC_Z), "A");
+
+// TOP: from above, X right, Y up (the horn side is at the bottom).
+const T = D.view("v-top", [0, 0, 1], [0, 1, 0]);
+D.dim(T, T.P(16, 30, 0), T.P(24, 30, 0), "above", 16, "8");
+D.dim(T, T.P(24, -5.2, 0), T.P(24, 30, 0), "right", 18, "35.2");
+
+// RIGHT: from +X, Y right, Z up.
+const R = D.view("v-right", [1, 0, 0], [0, 0, 1]);
+D.dim(R, R.P(0, -5.2, -50), R.P(0, 30, -50), "below", 20, "35.2");
+D.dim(R, R.P(0, -5.2, 13), R.P(0, -2, 13), "above", 16, "3.2");
+D.leader(R, R.P(0, -2, 6), 40, -16, "horn face");
+
+// SECTION A-A: keep z below the cut, look down on it.
+const X = D.view("v-sec", [0, 0, 1], [0, 1, 0], { clip: new THREE.Plane(new THREE.Vector3(0, 0, -1), SEC_Z) });
+D.dim(X, X.P(16, 30, SEC_Z), X.P(24, 30, SEC_Z), "above", 14, "8");
+D.leader(X, X.P(20, 12, SEC_Z), 34, 10, "pad, solid");
+D.leader(X, X.P(16, -3.6, SEC_Z), -40, 22, "web 3.2");
+
+// ISOMETRIC
+D.view("v-iso", [1, -1, 0.9], [0, 0, 1], { scale: 5 });
+</script>
+</body>
+</html>
