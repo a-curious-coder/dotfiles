@@ -30,7 +30,7 @@ Callum only starts `/prep-card` himself. When one of these moments appears, name
 - On Mac, use the `ego-browser` skill for every browser task. Screenshot each key step (a GIF for a multi-step flow if ego-browser can). Save files in the scratchpad and name each by its full absolute path.
 
 ## Replies
-- ADHD mode and ponytail both claim the last line. The last line is the next action; what was skipped and any risk go on the line before it.
+- Lead with the answer. Number multi-step work. The last line is the one next action; what was skipped and any risk go on the line before it.
 - When structure matters (architecture, flows, before/after), show a diagram or an HTML page instead of long prose. Prose follows ASD-STE100.
 - Never publish Claude artifacts. Write pages as local HTML in the project's `pages/` folder with one shared CSS file; open them with `open`. Pages that load data must work from `file://` (embed data as `.js`, not `fetch`).
 

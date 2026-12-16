@@ -40,6 +40,8 @@ Remove a package with `stow -D <package>`.
 
 On Windows there is no stow and symlinks need admin rights. Run `scripts/claude-windows.sh` in Git Bash to set up the `claude` package.
 
+Codex follows the same rules, skills and hooks as Claude: run `scripts/codex-sync.sh` after a change in `~/.claude`.
+
 Full install options live in [SETUP.md](SETUP.md); day-to-day commands in
 [docs/operations.md](docs/operations.md).
 

@@ -4,13 +4,13 @@
 *
 !.gitignore
 !CLAUDE.md
-!settings.json
 !statusline-command.sh
 !agents/
 !commands/
 !hooks/
 !hooks/*.sh
 !hooks/my-taste.py
+!hooks/ai-doctor.py
 !skills/
 !skills/youtube-insights/
 !skills/youtube-insights/SKILL.md

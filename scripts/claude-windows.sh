@@ -64,6 +64,7 @@ SD='[ -d .seeds ] && command -v sd >/dev/null && sd prime || true'
 cp "$C/settings.json" "$C/settings.json.bak"
 jq --arg guard "$(run vault-private-guard.sh)" --arg rgfd "$(run prefer-rg-fd.sh)" \
    --arg skill "$(run log-skill-usage.sh)" --arg night "$NIGHT" --arg sd "$SD" \
+   --arg doctor "python3 -I \"$H/ai-doctor.py\" --hook" \
    --arg vault "$(cygpath -u "$VAULT_REAL")" \
    --arg herdr "powershell -NoProfile -ExecutionPolicy Bypass -File \"$(cygpath -w "$C/hooks/herdr-agent-state.ps1")\" session" \
    --arg usage "powershell -NoProfile -ExecutionPolicy Bypass -File \"$(cygpath -w "$C/hooks/claude-usage-context.ps1")\"" \
@@ -81,6 +82,7 @@ jq --arg guard "$(run vault-private-guard.sh)" --arg rgfd "$(run prefer-rg-fd.sh
   | add("PostToolUse"; "Skill"; $skill)
   | add("UserPromptSubmit"; ""; $night)
   | add("SessionStart"; "startup|clear|compact"; $sd)
+  | add("SessionStart"; "startup"; $doctor)
   | add("SessionStart"; "^(startup|resume|clear|compact|fork)$"; $herdr)
   | add("SessionStart"; "^(startup|resume|clear|compact|fork)$"; $usage)
   | .statusLine //= {type: "command", command: $status}
