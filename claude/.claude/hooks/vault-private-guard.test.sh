@@ -27,6 +27,20 @@ if command -v cygpath >/dev/null 2>&1; then
   t "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":$(j "cat $V/sub/secret.md")}}" 2 "C:/ vault, bash cat"
   t "{\"tool_name\":\"Read\",\"tool_input\":{\"file_path\":$(j "$V/sub/open.md")}}" 0 "C:/ vault, open note"
   V=$U
+  # PowerShell ways to write a path. A fake HOME keeps the real one out of the test.
+  mkdir -p "$V/home/v"; cp "$V/sub/secret.md" "$V/home/v/a secret.md"; cp "$V/sub/open.md" "$V/home/v/open.md"
+  ps(){ jq -nc --arg c "$1" '{tool_name:"PowerShell",tool_input:{command:$c}}' |
+    HOME="$V/home" CLAUDE_VAULT="$V/home/v" bash "$G" >/dev/null 2>&1; r=$?
+    [ "$r" = "$2" ] || { echo "FAIL got $r want $2: PowerShell $1"; fail=1; }; }
+  P=$(cygpath -w "$V/home/v")
+  ps "Get-Content '$P\\a secret.md'" 2
+  ps "Get-Content \"${P^^}\\A SECRET.MD\"" 2
+  ps "[IO.File]::ReadAllText('$P\\a secret.md')" 2
+  ps 'Get-Content "$HOME\v\a secret.md"' 2
+  ps 'Get-Content "$env:USERPROFILE\v\a secret.md"' 2
+  ps "Get-Content '~\\v\\a secret.md'" 2
+  ps "Get-Content '$P\\open.md'" 0
+  ps 'Get-ChildItem C:\Windows | Select-Object -First 3' 0
 fi
 # A timed-out hook does not block, so a long command must finish inside the 10 s limit.
 long="$(printf 'word%s ' $(seq 1 1500)) $V/sub/secret.md"

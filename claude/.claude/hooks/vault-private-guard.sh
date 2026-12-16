@@ -1,14 +1,15 @@
 #!/bin/bash
 # Blocks reads of vault notes tagged "private" in frontmatter, and of
 # .obsidian/plugins files, regardless of which agent/session/cwd triggered it.
-# Covers Read, Grep, and any Bash command that names a vault path.
+# Covers Read, Grep, and any Bash or PowerShell command that names a vault path.
 # Fails closed: if it cannot parse its input, it blocks (exit 2).
 # ALIAS is the path every rule and skill uses. CLAUDE_VAULT names the real folder
 # when ALIAS is only a link to it (Windows: a junction to ~/Documents/my-vault).
 ALIAS="$HOME/Desktop/the-vault"
 VAULT="${CLAUDE_VAULT:-$ALIAS}"
 # Checked paths become /c/x below, so a C:/x vault would never match them.
-command -v cygpath >/dev/null 2>&1 && VAULT=$(cygpath -u "$VAULT")
+# Windows paths also ignore letter case.
+command -v cygpath >/dev/null 2>&1 && { VAULT=$(cygpath -u "$VAULT"); shopt -s nocasematch; }
 
 command -v jq >/dev/null 2>&1 || { echo "vault-private-guard: jq not found, blocking to be safe" >&2; exit 2; }
 
@@ -68,7 +69,7 @@ resolve_all() {
   local p list unix
   list=$(while IFS= read -r p; do
     case "$p" in
-      "~"/*) p="$HOME/${p#\~/}" ;;
+      "~"[/\\]*) p="$HOME/${p:2}" ;;
       /*|[A-Za-z]:*) ;;  # C:\x and C:/x are absolute too
       *) [ -n "$cwd" ] && p="$cwd/$p" ;;
     esac
@@ -77,7 +78,7 @@ resolve_all() {
   # Windows: C:\x and C:/x become /c/x, and the alias maps to the real folder.
   command -v cygpath >/dev/null 2>&1 && unix=$(printf '%s\n' "$list" | cygpath -u -f - 2>/dev/null) && list=$unix
   while IFS= read -r p; do
-    case "$p" in "$ALIAS"|"$ALIAS"/*) p="$VAULT${p#"$ALIAS"}" ;; esac
+    case "$p" in "$ALIAS"|"$ALIAS"/*) p="$VAULT${p:${#ALIAS}}" ;; esac
     printf '%s\n' "$p"
   done <<<"$list"
 }
@@ -102,18 +103,22 @@ case "$tool" in
       done < <(rg -l --no-messages -- "$pattern" "$path" 2>/dev/null)
     fi
     ;;
-  Bash)
+  Bash|PowerShell)
     cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // empty')
+    # shellcheck disable=SC2016  # the literal variable names are what we look for
+    for v in '$env:USERPROFILE' '${HOME}' '$HOME'; do cmd="${cmd//"$v"/$HOME}"; done
     # Check every word, not just the first command: `cd x && cat note` and
     # pipelines are covered. Quotes and shell punctuation are stripped first.
     # xargs splits the way the shell quotes ("Secret note.md" stays one word);
     # the plain split still runs too, for input xargs rejects (unmatched quote).
+    # The tr split finds a quoted path inside a call: ReadAllText('C:\x\a note.md').
     # shortcut: a path built at runtime (python -c "open(base+'/x')") still
     # dodges this; parse argv properly if that ever bites.
     # shellcheck disable=SC2086  # unquoted $cmd below is the plain split
     while IFS= read -r path; do
       check "$path"
-    done < <({ printf '%s' "$cmd" | xargs printf '%s\n' 2>/dev/null; printf '%s\n' $cmd; } |
+    done < <({ printf '%s' "$cmd" | xargs printf '%s\n' 2>/dev/null; printf '%s\n' $cmd
+      printf '%s\n' "$cmd" | tr "\"'(),;|&<>={}" '\n'; } |
       while IFS= read -r word; do
         word="${word//[\"\'\(\)\;\|\&\<\>]/}"
         [ -n "$word" ] && printf '%s\n' "$word"
