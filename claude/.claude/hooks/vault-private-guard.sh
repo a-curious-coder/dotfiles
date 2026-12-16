@@ -7,6 +7,8 @@
 # when ALIAS is only a link to it (Windows: a junction to ~/Documents/my-vault).
 ALIAS="$HOME/Desktop/the-vault"
 VAULT="${CLAUDE_VAULT:-$ALIAS}"
+# Checked paths become /c/x below, so a C:/x vault would never match them.
+command -v cygpath >/dev/null 2>&1 && VAULT=$(cygpath -u "$VAULT")
 
 command -v jq >/dev/null 2>&1 || { echo "vault-private-guard: jq not found, blocking to be safe" >&2; exit 2; }
 
@@ -22,8 +24,8 @@ is_training_file() {
 
 is_private() {
   local f="$1"
-  [ -f "$f" ] || return 1
   case "$f" in "$VAULT"/*) ;; *) return 1 ;; esac
+  [ -f "$f" ] || return 1
   is_training_file "$f" && return 1
   awk '/^---$/{n++; next} n==1' "$f" | grep -qE '^\s*-\s*private\s*$|^\s*private\s*:\s*true\s*$'
 }
@@ -59,19 +61,27 @@ tool=$(printf '%s' "$input" | jq -r '.tool_name // empty') || { echo "vault-priv
 cwd=$(printf '%s' "$input" | jq -r '.cwd // empty')
 command -v cygpath >/dev/null 2>&1 && [ -n "$cwd" ] && cwd=$(cygpath -u "$cwd")
 
-# Resolve a path the way the tool will: ~ and relative-to-cwd.
-resolve() {
-  local p="$1"
-  case "$p" in
-    "~"/*) p="$HOME/${p#\~/}" ;;
-    /*|[A-Za-z]:*) ;;  # C:\x and C:/x are absolute too
-    *) [ -n "$cwd" ] && p="$cwd/$p" ;;
-  esac
+# Resolve paths (one per line on stdin) the way the tool will: ~ and relative-to-cwd.
+# One cygpath call for the whole list: a process per word took longer than the hook
+# timeout on Windows, and a timed-out hook does not block.
+resolve_all() {
+  local p list unix
+  list=$(while IFS= read -r p; do
+    case "$p" in
+      "~"/*) p="$HOME/${p#\~/}" ;;
+      /*|[A-Za-z]:*) ;;  # C:\x and C:/x are absolute too
+      *) [ -n "$cwd" ] && p="$cwd/$p" ;;
+    esac
+    printf '%s\n' "$p"
+  done)
   # Windows: C:\x and C:/x become /c/x, and the alias maps to the real folder.
-  command -v cygpath >/dev/null 2>&1 && p=$(cygpath -u "$p" 2>/dev/null || printf '%s' "$p")
-  case "$p" in "$ALIAS"|"$ALIAS"/*) p="$VAULT${p#"$ALIAS"}" ;; esac
-  printf '%s' "$p"
+  command -v cygpath >/dev/null 2>&1 && unix=$(printf '%s\n' "$list" | cygpath -u -f - 2>/dev/null) && list=$unix
+  while IFS= read -r p; do
+    case "$p" in "$ALIAS"|"$ALIAS"/*) p="$VAULT${p#"$ALIAS"}" ;; esac
+    printf '%s\n' "$p"
+  done <<<"$list"
 }
+resolve() { printf '%s\n' "$1" | resolve_all; }
 
 case "$tool" in
   Read)
@@ -101,11 +111,13 @@ case "$tool" in
     # shortcut: a path built at runtime (python -c "open(base+'/x')") still
     # dodges this; parse argv properly if that ever bites.
     # shellcheck disable=SC2086  # unquoted $cmd below is the plain split
-    while IFS= read -r word; do
-      word="${word//[\"\'\(\)\;\|\&\<\>]/}"
-      [ -n "$word" ] || continue
-      check "$(resolve "$word")"
-    done < <(printf '%s' "$cmd" | xargs printf '%s\n' 2>/dev/null; printf '%s\n' $cmd)
+    while IFS= read -r path; do
+      check "$path"
+    done < <({ printf '%s' "$cmd" | xargs printf '%s\n' 2>/dev/null; printf '%s\n' $cmd; } |
+      while IFS= read -r word; do
+        word="${word//[\"\'\(\)\;\|\&\<\>]/}"
+        [ -n "$word" ] && printf '%s\n' "$word"
+      done | resolve_all)
     ;;
 esac
 exit 0
