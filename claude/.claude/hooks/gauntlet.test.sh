@@ -14,18 +14,20 @@ run() { jq -n --arg d "$1" --argjson a "${2:-false}" '{cwd:$d,stop_hook_active:$
 t() { [ "$2" = "$3" ] || { echo "FAIL $1: got [$2] want [$3]"; fail=1; }; }
 t "red blocks" "$(run "$T/Projects/personal/red" | jq -r .decision)" block
 t "red shows output" "$(run "$T/Projects/personal/red" | jq -r .reason | tail -1)" broken
-t "red twice warns, no block" "$(run "$T/Projects/personal/red" true | jq -r '.decision // "none", (.systemMessage|startswith("Gauntlet still red"))' | tr '\n' ' ')" "none true "
+t "red twice warns, no block" "$(run "$T/Projects/personal/red" true | jq -r '.decision // "none", (.systemMessage|startswith("Gauntlet still red"))' | tr -d '\r' | tr '\n' ' ')" "none true "
 t "green passes" "$(run "$T/Projects/personal/green")" ""
 t "work repo skipped" "$(run "$T/Projects/work/red")" ""
 t "no gauntlet file skipped" "$(run "$T/Projects/personal/none")" ""
 t "clean tree skipped" "$(run "$T/Projects/personal/clean")" ""
 t "not a repo skipped" "$(run "$T")" ""
-# Windows: git prints C:/...; a fake git and cygpath reproduce that on the Mac.
-mkdir -p "$T/bin"
-# shellcheck disable=SC2016 # the fake script's text, expanded when it runs
-printf '#!/bin/sh\necho "${2#C:}"\n' > "$T/bin/cygpath"; chmod +x "$T/bin/cygpath"
-# shellcheck disable=SC2329 # exported, so the hook's own bash calls it
-git() { if [ "$3" = rev-parse ]; then echo "C:$(command git "$@")"; else command git "$@"; fi; }; export -f git
-t "windows path blocks" "$(PATH="$T/bin:$PATH" run "$T/Projects/personal/red" | jq -r .decision)" block
-unset -f git
+# Windows: git prints C:/... On Windows the real cygpath runs in every case above; elsewhere fake both.
+if ! command -v cygpath >/dev/null; then
+  mkdir -p "$T/bin"
+  # shellcheck disable=SC2016 # the fake script's text, expanded when it runs
+  printf '#!/bin/sh\necho "${2#C:}"\n' > "$T/bin/cygpath"; chmod +x "$T/bin/cygpath"
+  # shellcheck disable=SC2329 # exported, so the hook's own bash calls it
+  git() { if [ "$3" = rev-parse ]; then echo "C:$(command git "$@")"; else command git "$@"; fi; }; export -f git
+  t "windows path blocks" "$(PATH="$T/bin:$PATH" run "$T/Projects/personal/red" | jq -r .decision)" block
+  unset -f git
+fi
 [ $fail = 0 ] && echo "all passed"; exit $fail
