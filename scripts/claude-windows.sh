@@ -58,6 +58,7 @@ fi
 # 4. Portable hooks and settings, merged into settings.json. Existing entries are kept.
 H="$(cygpath -m "$PKG/hooks")"
 run() { printf '"%s" "%s/%s"' "$BASH_EXE" "$H" "$1"; }
+# shellcheck disable=SC2016 # the hook expands $(date) when it runs, not now
 NIGHT='h=$(date +%H); if [ "$h" -ge 23 ] || [ "$h" -lt 5 ]; then echo "Local time is $(date +%H:%M), after 11 PM. CLAUDE.md session boundary: before starting new agent-driven work (not a quick question), ask Callum to confirm he wants to keep going, unless he already confirmed tonight in this session."; fi'
 SD='[ -d .seeds ] && command -v sd >/dev/null && sd prime || true'
 [ -f "$C/settings.json" ] || echo '{}' > "$C/settings.json"

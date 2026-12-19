@@ -51,6 +51,7 @@ PY
 #   ADHD mode: while the Claude plugin is on, the newest copy of its always-on hook.
 adhd=""
 if [ "$(jq -r '.enabledPlugins["i-have-adhd@i-have-adhd"] // false' "$C/settings.json")" = true ]; then
+  # shellcheck disable=SC2012 # fixed plugin cache paths; ls feeds sort -V to pick the newest version
   adhd=$(ls -d "$C"/plugins/cache/i-have-adhd/i-have-adhd/*/hooks/always-on.js 2>/dev/null | sort -V | tail -1)
 fi
 hooks=$(jq --arg herdr "bash '$X/herdr-agent-state.sh' session" \

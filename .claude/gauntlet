@@ -1,0 +1,2 @@
+# One fast command that proves a change is done. The Stop hook gauntlet.sh runs it.
+./scripts/doctor.sh

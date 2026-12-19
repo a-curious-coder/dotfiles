@@ -12,3 +12,5 @@ If `~/.claude/my-taste/inbox.md` has lines, tell Callum the count in one line an
 Then delete each processed line.
 
 When Callum corrects or confirms a coding choice in this session, update that note by its "Change this note" rules. Read `~/Desktop/the-vault/Vault style guide.md` before the first edit.
+
+When a correction is the second one for the same rule, propose a check that fails on the mistake: a lint rule, a hook, or a case in the repo's `.claude/gauntlet`. Show it, and add it only after Callum has read it. A rule that needs judgment stays as text.
