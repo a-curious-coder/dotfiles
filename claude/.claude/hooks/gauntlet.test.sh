@@ -20,4 +20,12 @@ t "work repo skipped" "$(run "$T/Projects/work/red")" ""
 t "no gauntlet file skipped" "$(run "$T/Projects/personal/none")" ""
 t "clean tree skipped" "$(run "$T/Projects/personal/clean")" ""
 t "not a repo skipped" "$(run "$T")" ""
+# Windows: git prints C:/...; a fake git and cygpath reproduce that on the Mac.
+mkdir -p "$T/bin"
+# shellcheck disable=SC2016 # the fake script's text, expanded when it runs
+printf '#!/bin/sh\necho "${2#C:}"\n' > "$T/bin/cygpath"; chmod +x "$T/bin/cygpath"
+# shellcheck disable=SC2329 # exported, so the hook's own bash calls it
+git() { if [ "$3" = rev-parse ]; then echo "C:$(command git "$@")"; else command git "$@"; fi; }; export -f git
+t "windows path blocks" "$(PATH="$T/bin:$PATH" run "$T/Projects/personal/red" | jq -r .decision)" block
+unset -f git
 [ $fail = 0 ] && echo "all passed"; exit $fail

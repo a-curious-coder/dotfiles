@@ -64,23 +64,25 @@ SD='[ -d .seeds ] && command -v sd >/dev/null && sd prime || true'
 [ -f "$C/settings.json" ] || echo '{}' > "$C/settings.json"
 cp "$C/settings.json" "$C/settings.json.bak"
 jq --arg guard "$(run vault-private-guard.sh)" --arg rgfd "$(run prefer-rg-fd.sh)" \
-   --arg skill "$(run log-skill-usage.sh)" --arg night "$NIGHT" --arg sd "$SD" \
+   --arg skill "$(run log-skill-usage.sh)" --arg gauntlet "$(run gauntlet.sh)" --arg night "$NIGHT" --arg sd "$SD" \
    --arg doctor "python3 -I \"$H/ai-doctor.py\" --hook" \
    --arg vault "$(cygpath -u "$VAULT_REAL")" \
    --arg herdr "powershell -NoProfile -ExecutionPolicy Bypass -File \"$(cygpath -w "$C/hooks/herdr-agent-state.ps1")\" session" \
    --arg usage "powershell -NoProfile -ExecutionPolicy Bypass -File \"$(cygpath -w "$C/hooks/claude-usage-context.ps1")\"" \
    --arg status "powershell -ExecutionPolicy Bypass -File \"$(cygpath -w "$C/hooks/ponytail-statusline.ps1")\"" '
-  def add($ev; $matcher; $cmd):
+  def add($ev; $matcher; $cmd; $timeout):
     .hooks[$ev] = ((.hooks[$ev] // []) as $a
       | if any($a[]?.hooks[]?; .command == $cmd) then $a
-        else $a + [({hooks: [{type: "command", command: $cmd, timeout: 10}]}
+        else $a + [({hooks: [{type: "command", command: $cmd, timeout: $timeout}]}
                     + (if $matcher == "" then {} else {matcher: $matcher} end))] end);
+  def add($ev; $matcher; $cmd): add($ev; $matcher; $cmd; 10);
   .env.CLAUDE_VAULT = $vault
   | .attribution = {commit: "", pr: ""}
   | .permissions.deny = (((.permissions.deny // []) + ["mcp__claude-in-chrome", "mcp__claude-in-chrome__*"]) | unique)
   | add("PreToolUse"; "Read|Grep|Bash|PowerShell"; $guard)
   | add("PreToolUse"; "Bash"; $rgfd)
   | add("PostToolUse"; "Skill"; $skill)
+  | add("Stop"; ""; $gauntlet; 300)
   | add("UserPromptSubmit"; ""; $night)
   | add("SessionStart"; "startup|clear|compact"; $sd)
   | add("SessionStart"; "startup"; $doctor)
@@ -91,4 +93,4 @@ jq --arg guard "$(run vault-private-guard.sh)" --arg rgfd "$(run prefer-rg-fd.sh
 echo "merged hooks into: $C/settings.json (previous copy: settings.json.bak)"
 
 echo
-echo "Done. Check: bash \"$PKG/hooks/prefer-rg-fd.test.sh\" && bash \"$PKG/hooks/vault-private-guard.test.sh\""
+echo "Done. Check: bash \"$PKG/hooks/prefer-rg-fd.test.sh\" && bash \"$PKG/hooks/vault-private-guard.test.sh\" && bash \"$PKG/hooks/gauntlet.test.sh\""
