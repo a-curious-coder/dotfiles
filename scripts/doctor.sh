@@ -30,6 +30,9 @@ run_check "pages server" python3 -I scripts/pages-server.test.py
 run_check "hookd" python3 -I scripts/hookd.test.py
 run_check "setup claims test" bash scripts/check-setup-claims.test.sh
 run_check "setup claims" ./scripts/check-setup-claims.sh
+case "$(uname -s)" in MINGW* | MSYS* | CYGWIN*)
+  run_check "herdr starts at boot" powershell -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w scripts/herdr-boot.ps1)" -Check ;;
+esac
 
 if [ "$fail_count" -ne 0 ]; then
   printf 'doctor: %s check(s) failed\n' "$fail_count" >&2

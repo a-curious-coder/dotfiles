@@ -59,6 +59,14 @@ curl -s http://127.0.0.1:8789/health         # is it up?
 
 `scripts/hookd.py` answers Claude Code's Stop and PostToolUse hooks over HTTP, so no process starts per hook (about 1 ms against 40 ms to 9 s). It runs each repo gauntlet in the background as files change, so a stop usually finds its verdict ready, and it publishes HTML sketches with `page-drop` on its own thread. Mac: LaunchAgent `com.callum.hookd`, log `~/Library/Logs/hookd.log`. Windows: scheduled task `hookd`. A down hookd makes Claude skip those hooks silently, so the SessionStart hook warns and the setup check fails. Codex has no HTTP hooks and keeps the command versions (`gauntlet.sh`, `page-drop-stop.sh`).
 
+## herdr starts at boot on Windows
+
+```bash
+powershell -File scripts/herdr-boot.ps1          # make herdr's own task start at boot, before sign-in
+```
+
+herdr registers a `herdr-server` task that runs at sign-in. The script keeps herdr's action and changes it to start at boot (S4U, priority 4), so a reboot brings herdr, its web UI and its restored Claude panes back with no sign-in. `herdr update` can put the sign-in trigger back; doctor runs the script with `-Check` on Windows and fails if it did. The task before the change is saved at `~/herdr-server.task-backup.xml`.
+
 ## Share a page with every device
 
 ```bash
