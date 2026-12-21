@@ -53,7 +53,10 @@ stow -D <package>
 ## Share a page with every device
 
 ```bash
-page-drop            # sends <git root>/pages to the page store, prints its URL
+page-drop            # uploads <git root>/pages to the page store, prints its URL
+page-drop file.html  # uploads one file and its folder's CSS
 ```
 
-The store is `C:\Users\callu\pages` on groot-windows, served at https://pages.chimera-tiyanki.ts.net (personal tailnet only) by a second Tailscale node, `pages`. The scheduled task `pages tailnet node` starts it at boot. `scripts/pages-index.ps1` rebuilds the newest-first index after each drop. The node's state is in `C:\Users\callu\.pages-node`; stop it by ending that task.
+Claude does not need the command: the `page-drop-hook.sh` PostToolUse hook runs it for every HTML sketch it writes.
+
+The store is `C:\Users\callu\pages` on groot-windows. `scripts/pages-server.py` serves it on `127.0.0.1:8787`: GET reads, GET / lists pages newest first, PUT uploads (tailnet login header required). A second Tailscale node, `pages`, proxies https://pages.chimera-tiyanki.ts.net (personal tailnet only) to it. Two scheduled tasks start them at boot: `pages server` and `pages tailnet node`. The node's state is in `C:\Users\callu\.pages-node`. Stop either by ending its task.

@@ -1,5 +1,6 @@
 """Self-check for pages-server.py: a real server on a spare port and a temp store."""
 import importlib.util
+import sys
 import os
 import tempfile
 import threading
@@ -9,6 +10,7 @@ import urllib.request
 from pathlib import Path
 from urllib.error import HTTPError
 
+sys.dont_write_bytecode = True  # keep __pycache__ out of the repo
 spec = importlib.util.spec_from_file_location("pages_server", Path(__file__).with_name("pages-server.py"))
 ps = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ps)
