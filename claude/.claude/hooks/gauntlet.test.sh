@@ -20,6 +20,27 @@ t "work repo skipped" "$(run "$T/Projects/work/red")" ""
 t "no gauntlet file skipped" "$(run "$T/Projects/personal/none")" ""
 t "clean tree skipped" "$(run "$T/Projects/personal/clean")" ""
 t "not a repo skipped" "$(run "$T")" ""
+# Green is remembered: count real runs with a counter outside the repo.
+C="$T/Projects/personal/cache"; mk "$C" "echo run >>'$T/count'"
+echo a >"$C/f"; git -C "$C" add -A; git -C "$C" -c user.name=t -c user.email=t@t commit -qm init
+runs() { run "$C" >/dev/null; wc -l <"$T/count" | tr -d ' '; }
+echo b >"$C/f"
+t "dirty tree runs" "$(runs)" 1
+t "same tree again: cached" "$(runs)" 1
+echo c >"$C/f"
+t "same file edited again (same status line): runs" "$(runs)" 2
+t "then cached again" "$(runs)" 2
+echo n >"$C/new file"
+t "new untracked file: runs" "$(runs)" 3
+echo m >"$C/new file"
+t "untracked file edited again: runs" "$(runs)" 4
+git -C "$C" mv f g; runs >/dev/null
+echo r >"$C/g"
+t "renamed file edited again: runs" "$(runs)" 6
+t "then cached again" "$(runs)" 6
+mk "$T/Projects/personal/flaky" "echo run >>'$T/fcount'; exit 1"
+run "$T/Projects/personal/flaky" >/dev/null; run "$T/Projects/personal/flaky" >/dev/null
+t "red is never cached" "$(wc -l <"$T/fcount" | tr -d ' ')" 2
 # Windows: git prints C:/... On Windows the real cygpath runs in every case above; elsewhere fake both.
 if ! command -v cygpath >/dev/null; then
   mkdir -p "$T/bin"
