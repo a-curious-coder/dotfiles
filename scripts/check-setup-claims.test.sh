@@ -44,6 +44,12 @@ broken '.hooks.PreToolUse[0].hooks[0].command = "bash \"$HOME/.claude/hooks/pref
 # Windows settings name hooks by full path, not $HOME.
 broken ".hooks.Stop[0].hooks[0].command = \"bash \\\"$T/hooks/gauntlet.sh\\\"\"" "full hook path present" 0
 broken ".hooks.Stop[0].hooks[0].command = \"bash \\\"$T/hooks/gone.sh\\\"\"" "full hook path missing"
+# hookd: http hooks satisfy the claims, but only while hookd answers.
+jq '.hooks.Stop = [{hooks:[{type:"http",url:"http://127.0.0.1:8789/stop"}]}] | .hooks.PostToolUse = [{hooks:[{type:"http",url:"http://127.0.0.1:8789/tool"}]}]' "$T/good.json" >"$T/http.json"
+touch "$T/up"
+fileurl() { if command -v cygpath >/dev/null; then echo "file:///$(cygpath -m "$1")"; else echo "file://$1"; fi; } # Windows curl wants file:///C:/
+SETUP_HOOKD_HEALTH="$(fileurl "$T/up")" run "http hooks, hookd up" 0 "$T/http.json" "$T/good.md"
+SETUP_HOOKD_HEALTH="$(fileurl "$T/down")" run "http hooks, hookd down" 1 "$T/http.json" "$T/good.md"
 printf '## Skill routing\n- Use `teach-back` and `gone-skill`.\n' >"$T/bad.md"
 run "routed skill missing" 1 "$T/good.json" "$T/bad.md"
 cp "$T/good.json" "$T/copy.json"

@@ -25,8 +25,13 @@ claim "Claude Docs denied" '.permissions.deny | index("mcp__claude_ai_Claude_Doc
 claim "the 11 PM check" '[.hooks.UserPromptSubmit[]?.hooks[].command] | any(test("after 11 PM"))'
 claim "rg/fd over grep/find" '[.hooks.PreToolUse[]?.hooks[].command] | any(test("prefer-rg-fd"))'
 claim "sd prime at session start" '[.hooks.SessionStart[]?.hooks[].command] | any(test("sd prime"))'
-claim "the gauntlet Stop hook" '[.hooks.Stop[]?.hooks[].command] | any(test("gauntlet.sh"))'
-claim "the page-drop hook" '[.hooks.PostToolUse[]?.hooks[].command] | any(test("page-drop-hook"))'
+claim "the gauntlet Stop hook" '[.hooks.Stop[]?.hooks[] | .url // .command] | any(test("8789/stop|gauntlet[.]sh"))'
+claim "the page-drop hook" '[.hooks.PostToolUse[]?.hooks[] | .url // .command] | any(test("8789/tool|page-drop-hook"))'
+# hookd answers those over HTTP; a down hookd fails silently in Claude Code, so ask it.
+health=${SETUP_HOOKD_HEALTH:-http://127.0.0.1:8789/health}
+if jq -e '[.hooks[][].hooks[].url // empty] | any(test("127.0.0.1:8789"))' "$settings" >/dev/null; then
+  curl -sf -m 2 "$health" >/dev/null || fail "settings send hooks to hookd, which is not answering ($health); run scripts/hookd-setup.sh"
+fi
 
 # 2. A hook whose file is gone fails silently in Claude Code, so look for each one.
 # Mac commands say $HOME/.claude/hooks/x; Windows ones give the full C:/ or C:\ path.
@@ -38,7 +43,7 @@ while read -r f; do
     *) if command -v cygpath >/dev/null; then f=$(cygpath -u "$f"); fi ;;
   esac
   [ -f "$f" ] || fail "settings run hook $f, which does not exist"
-done < <(jq -r '[.hooks[][].hooks[].command] | .[]' "$settings" | tr -d '\r' |
+done < <(jq -r '[.hooks[][].hooks[].command // empty] | .[]' "$settings" | tr -d '\r' |
   rg -o '[^" ]*hooks[/\\][A-Za-z0-9._-]+\.(sh|py|mjs|ps1)' | sort -u)
 
 # 3. Skill names in backticks in the "## Skill routing" section.

@@ -57,6 +57,10 @@ fi
 hooks=$(jq --arg herdr "bash '$X/herdr-agent-state.sh' session" \
            --arg adhd "${adhd:+node '$adhd'}" '
   .hooks | with_entries(select(.key | IN("SessionStart", "UserPromptSubmit", "PreToolUse", "Stop")))
+  | with_entries(.value |= (map(.hooks |= map(select(.type == "command" and (.command | test("8789/health") | not)))) | map(select(.hooks | length > 0))))
+  # Codex has no http hooks, so it runs the command hooks that Claude now gets from hookd.
+  | .Stop = [{hooks: [{type: "command", command: "bash \"$HOME/.claude/hooks/gauntlet.sh\"", timeout: 300},
+                      {type: "command", command: "bash \"$HOME/.claude/hooks/page-drop-stop.sh\"", timeout: 60}]}]
   | .PreToolUse |= map(select(.matcher | test("Bash")) | .matcher = "Bash")
   | .SessionStart |= map(select(any(.hooks[]; .command | test("herdr")) | not))
   | .SessionStart += [{hooks: [{type: "command", command: $herdr, timeout: 10}]}]
