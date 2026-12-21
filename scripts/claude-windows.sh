@@ -64,7 +64,7 @@ SD='[ -d .seeds ] && command -v sd >/dev/null && sd prime || true'
 [ -f "$C/settings.json" ] || echo '{}' > "$C/settings.json"
 cp "$C/settings.json" "$C/settings.json.bak"
 jq --arg guard "$(run vault-private-guard.sh)" --arg rgfd "$(run prefer-rg-fd.sh)" \
-   --arg skill "$(run log-skill-usage.sh)" --arg gauntlet "$(run gauntlet.sh)" --arg pagedrop "$(run page-drop-hook.sh)" --arg night "$NIGHT" --arg sd "$SD" \
+   --arg skill "$(run log-skill-usage.sh)" --arg gauntlet "$(run gauntlet.sh)" --arg pagedrop "$(run page-drop-hook.sh)" --arg pagestop "$(run page-drop-stop.sh)" --arg night "$NIGHT" --arg sd "$SD" \
    --arg doctor "python3 -I \"$H/ai-doctor.py\" --hook" \
    --arg vault "$(cygpath -u "$VAULT_REAL")" \
    --arg herdr "powershell -NoProfile -ExecutionPolicy Bypass -File \"$(cygpath -w "$PKG/hooks/herdr-agent-state.ps1")\" session" \
@@ -84,6 +84,7 @@ jq --arg guard "$(run vault-private-guard.sh)" --arg rgfd "$(run prefer-rg-fd.sh
   | add("PostToolUse"; "Skill"; $skill)
   | add("PostToolUse"; "Write|Edit|MultiEdit"; $pagedrop; 60)
   | add("Stop"; ""; $gauntlet; 300)
+  | add("Stop"; ""; $pagestop; 60)
   | add("UserPromptSubmit"; ""; $night)
   | add("SessionStart"; "startup|clear|compact"; $sd)
   | add("SessionStart"; "startup"; $doctor)
@@ -94,4 +95,4 @@ jq --arg guard "$(run vault-private-guard.sh)" --arg rgfd "$(run prefer-rg-fd.sh
 echo "merged hooks into: $C/settings.json (previous copy: settings.json.bak)"
 
 echo
-echo "Done. Check: bash \"$PKG/hooks/prefer-rg-fd.test.sh\" && bash \"$PKG/hooks/vault-private-guard.test.sh\" && bash \"$PKG/hooks/gauntlet.test.sh\" && bash \"$PKG/hooks/page-drop-hook.test.sh\""
+echo "Done. Check: bash \"$PKG/hooks/prefer-rg-fd.test.sh\" && bash \"$PKG/hooks/vault-private-guard.test.sh\" && bash \"$PKG/hooks/gauntlet.test.sh\" && bash \"$PKG/hooks/page-drop-hook.test.sh\" && bash \"$PKG/hooks/page-drop-stop.test.sh\""
