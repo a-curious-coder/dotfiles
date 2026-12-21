@@ -24,6 +24,8 @@ run_check "stow targets" ./scripts/check-stow-targets.sh
 run_check "vault guard" ./scripts/test-vault-guard.sh
 run_check "gauntlet hook" bash claude/.claude/hooks/gauntlet.test.sh
 run_check "page-drop hook" bash claude/.claude/hooks/page-drop-hook.test.sh
+run_check "page-drop" bash scripts/page-drop.test.sh
+run_check "pages server" python3 -I scripts/pages-server.test.py
 run_check "setup claims test" bash scripts/check-setup-claims.test.sh
 run_check "setup claims" ./scripts/check-setup-claims.sh
 
