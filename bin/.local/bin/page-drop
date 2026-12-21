@@ -12,8 +12,8 @@ dir=${1:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)/pages}
 [ -d "$dir" ] || { echo "page-drop: no pages folder at $dir" >&2; exit 1; }
 dir=$(cd "$dir" && pwd -P)
 project=$(basename "$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null || dirname "$dir")")
-# The work Mac's hostname is an asset tag; call it what the tailnet calls it.
-case "$(uname -s)" in Darwin) device=mac ;; *) device=$(hostname -s | tr '[:upper:]' '[:lower:]') ;; esac
+# The work Mac's hostname is an asset tag; call it what the tailnet calls it. Git Bash hostname has no -s.
+case "$(uname -s)" in Darwin) device=mac ;; *) device=$(hostname | cut -d. -f1 | tr '[:upper:]' '[:lower:]') ;; esac
 
 if [ -d /c/Users/callu/pages ]; then # on groot-windows itself
   mkdir -p "/c/Users/callu/pages/$device/$project"
