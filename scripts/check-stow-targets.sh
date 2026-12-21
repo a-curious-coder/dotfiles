@@ -8,6 +8,8 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 
 if ! command -v stow >/dev/null 2>&1; then
+  # Stow does not run on Windows (claude-windows.sh links files there instead); CI and the Mac still run this.
+  case "$(uname -s)" in MINGW* | MSYS* | CYGWIN*) echo "skipped: no stow on Windows"; exit 0 ;; esac
   printf 'stow is required but not installed\n' >&2
   exit 1
 fi

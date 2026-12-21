@@ -30,7 +30,7 @@ has() { command -v "$1" &>/dev/null; }
 
 has_noto_serif() {
     if has fc-list; then
-        fc-list 2>/dev/null | grep -qi "Noto Serif"
+        grep -qi "Noto Serif" < <(fc-list 2>/dev/null) # not a pipe: under pipefail, grep -q exiting early can fail fc-list
         return $?
     fi
     return 1
