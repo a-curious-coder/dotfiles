@@ -2,29 +2,40 @@
 # shellcheck disable=SC2029 # remote paths and commands are built here on purpose, then sent to the PC
 # page-drop: send a project's pages/ folder to the shared page store on groot-windows.
 # Served at https://pages.chimera-tiyanki.ts.net (personal tailnet only), filed as <device>/<project>/.
-# Usage: page-drop [pages-dir]    default: <git root>/pages
+# Usage: page-drop [pages-dir | file.html]    default: <git root>/pages
+# A single file goes with its folder's CSS; outside a repo it is filed under project "scratch".
 set -euo pipefail
 URL=https://pages.chimera-tiyanki.ts.net
 STORE=C:/Users/callu/pages
 INDEX="powershell -NoProfile -ExecutionPolicy Bypass -File C:/Users/callu/dotfiles/scripts/pages-index.ps1"
 
-dir=${1:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)/pages}
-[ -d "$dir" ] || { echo "page-drop: no pages folder at $dir" >&2; exit 1; }
-dir=$(cd "$dir" && pwd -P)
-project=$(basename "$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null || dirname "$dir")")
+target=${1:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)/pages}
+shopt -s nullglob
+if [ -f "$target" ]; then
+  dir=$(cd "$(dirname "$target")" && pwd -P)
+  files=("$dir/$(basename "$target")" "$dir"/*.css)
+  page=$(basename "$target")
+  root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) && project=$(basename "$root") || project=scratch
+else
+  [ -d "$target" ] || { echo "page-drop: no pages folder or file at $target" >&2; exit 1; }
+  dir=$(cd "$target" && pwd -P)
+  files=("$dir"/*)
+  page=
+  project=$(basename "$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null || dirname "$dir")")
+fi
 # The work Mac's hostname is an asset tag; call it what the tailnet calls it. Git Bash hostname has no -s.
 case "$(uname -s)" in Darwin) device=mac ;; *) device=$(hostname | cut -d. -f1 | tr '[:upper:]' '[:lower:]') ;; esac
 
 if [ -d /c/Users/callu/pages ]; then # on groot-windows itself
   mkdir -p "/c/Users/callu/pages/$device/$project"
-  cp -R "$dir"/. "/c/Users/callu/pages/$device/$project/"
+  cp -R "${files[@]}" "/c/Users/callu/pages/$device/$project/"
   $INDEX
 else
-  opts=()
+  opts=(-o ConnectTimeout=5 -o BatchMode=yes) # a hook runs this: fail fast, never prompt
   sock=$HOME/.local/share/tailscale-work/tailscaled.sock # the work Mac reaches the personal tailnet only through this proxy
-  [ -S "$sock" ] && opts=(-o "ProxyCommand=tailscale --socket=$sock nc %h %p")
+  [ -S "$sock" ] && opts+=(-o "ProxyCommand=tailscale --socket=$sock nc %h %p")
   ssh "${opts[@]}" groot-windows "powershell -NoProfile -Command \"New-Item -ItemType Directory -Force $STORE/$device/$project\" > NUL" # the remote shell is cmd
-  scp -q -r "${opts[@]}" "$dir"/* "groot-windows:$STORE/$device/$project/"
+  scp -q -r "${opts[@]}" "${files[@]}" "groot-windows:$STORE/$device/$project/"
   ssh "${opts[@]}" groot-windows "$INDEX"
 fi
-echo "$URL/$device/$project/"
+echo "$URL/$device/$project/$page"
