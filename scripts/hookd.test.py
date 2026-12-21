@@ -101,6 +101,10 @@ class Hookd(unittest.TestCase):
         self.stop(r)
         self.assertEqual(count("g"), 3, "the poller catches outside edits")
 
+    def test_second_daemon_cannot_share_the_port(self):
+        with self.assertRaises(OSError):
+            hookd.serve(self.srv.server_address[1])
+
     def test_deleted_repo_is_forgotten(self):
         import shutil
         import stat

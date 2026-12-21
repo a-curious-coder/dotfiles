@@ -282,9 +282,13 @@ class Handler(BaseHTTPRequestHandler):
             self.reply({"systemMessage": f"hookd error on {self.path}: {e!r}"})
 
 
+class Server(ThreadingHTTPServer):
+    allow_reuse_address = sys.platform != "win32"  # Windows SO_REUSEADDR lets a second hookd share the port
+
+
 def serve(port: int) -> ThreadingHTTPServer:
     threading.Thread(target=poller, daemon=True).start()
-    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    return Server(("127.0.0.1", port), Handler)
 
 
 if __name__ == "__main__":

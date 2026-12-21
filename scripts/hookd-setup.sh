@@ -38,9 +38,11 @@ EOF
 \$a = New-ScheduledTaskAction -Execute 'C:\Program Files\Git\bin\bash.exe' -Argument '-lc "exec python -I $(cygpath -m "$DOT")/scripts/hookd.py $PORT"'
 \$t = New-ScheduledTaskTrigger -AtStartup
 \$p = New-ScheduledTaskPrincipal -UserId \$me -LogonType S4U
-\$s = New-ScheduledTaskSettingsSet -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit 0 -AllowStartIfOnBatteries
+\$s = New-ScheduledTaskSettingsSet -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit 0 -AllowStartIfOnBatteries -Priority 4  # default 7 runs npm test 30x slower (79 s vs 2.7 s)
 Register-ScheduledTask -TaskName 'hookd' -Action \$a -Trigger \$t -Principal \$p -Settings \$s -Force | Out-Null
 Stop-ScheduledTask -TaskName 'hookd'
+# Stopping the task ends the bash wrapper, not its python child; end that daemon too.
+Get-CimInstance Win32_Process | Where-Object { \$_.CommandLine -like '*scripts/hookd.py $PORT*' } | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force }
 Start-ScheduledTask -TaskName 'hookd'
 EOF
     powershell -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$ps1")"
