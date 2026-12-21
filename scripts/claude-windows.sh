@@ -78,7 +78,7 @@ jq --arg guard "$(run vault-private-guard.sh)" --arg rgfd "$(run prefer-rg-fd.sh
   def add($ev; $matcher; $cmd): add($ev; $matcher; $cmd; 10);
   .env.CLAUDE_VAULT = $vault
   | .attribution = {commit: "", pr: ""}
-  | .permissions.deny = (((.permissions.deny // []) + ["mcp__claude-in-chrome", "mcp__claude-in-chrome__*"]) | unique)
+  | .permissions.deny = (((.permissions.deny // []) + ["mcp__claude-in-chrome", "mcp__claude-in-chrome__*", "mcp__claude-artifacts__publish_version", "mcp__claude-artifacts__publish_files", "mcp__claude-artifacts__edit_version", "mcp__claude-artifacts__create_from_type", "mcp__claude-artifacts__copy_file", "mcp__claude-artifacts__copy_asset", "mcp__claude-artifacts__upload_asset", "mcp__claude_ai_Claude_Docs__batch", "mcp__claude_ai_Claude_Docs__create", "mcp__claude_ai_Claude_Docs__update"]) | unique)
   | add("PreToolUse"; "Read|Grep|Bash|PowerShell"; $guard)
   | add("PreToolUse"; "Bash"; $rgfd)
   | add("PostToolUse"; "Skill"; $skill)

@@ -1,6 +1,6 @@
 # Global Claude Code preferences
 
-Enforced in code, so not repeated here: no co-author trailer (`attribution`), Claude in Chrome denied (`permissions.deny`), the 11 PM check, `rg`/`fd` over `grep`/`find`, and `sd prime` at session start (hooks).
+Enforced in code, so not repeated here: no co-author trailer (`attribution`), Claude in Chrome and remote artifacts or Claude Docs denied (`permissions.deny`), the 11 PM check, `rg`/`fd` over `grep`/`find`, and `sd prime` at session start (hooks).
 
 ## Session boundaries
 - Cap concurrent agents/subagents/forks at 5. If asked for more, say so and ask which to drop. Reason: unbounded fan-out at night trades sleep for throughput.
@@ -32,7 +32,7 @@ Callum only starts `/prep-card` himself. When one of these moments appears, name
 ## Replies
 - Lead with the answer. Number multi-step work. The last line is the one next action; what was skipped and any risk go on the line before it.
 - When structure matters (architecture, flows, before/after), show a diagram or an HTML page instead of long prose. Prose follows ASD-STE100.
-- Never publish Claude artifacts. Write pages as local HTML in the project's `pages/` folder with one shared CSS file; open them with `open`. Pages that load data must work from `file://` (embed data as `.js`, not `fetch`).
+- Write pages as local HTML in the project's `pages/` folder with one shared CSS file. Keep each page to one phone screen: answer first, detail in a fold. Then run `page-drop` and give the URL it prints: Callum reads pages on his phone at https://pages.chimera-tiyanki.ts.net. Pages that load data must work from `file://` (embed data as `.js`, not `fetch`).
 
 ## Obsidian vault (`~/Desktop/the-vault`)
 - Read `Vault style guide.md` at the vault root before writing or editing a note.

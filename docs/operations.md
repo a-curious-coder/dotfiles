@@ -49,3 +49,11 @@ stow -nvt "$HOME" <package>
 ```bash
 stow -D <package>
 ```
+
+## Share a page with every device
+
+```bash
+page-drop            # sends <git root>/pages to the page store, prints its URL
+```
+
+The store is `C:\Users\callu\pages` on groot-windows, served at https://pages.chimera-tiyanki.ts.net (personal tailnet only) by a second Tailscale node, `pages`. The scheduled task `pages tailnet node` starts it at boot. `scripts/pages-index.ps1` rebuilds the newest-first index after each drop. The node's state is in `C:\Users\callu\.pages-node`; stop it by ending that task.
