@@ -3,6 +3,7 @@
 set -uo pipefail
 hook="$(cd "$(dirname "$0")" && pwd)/page-drop-hook.sh"
 T="$(cd "$(mktemp -d)" && pwd -P)"
+command -v cygpath >/dev/null && T=$(cygpath -m "$T") # the form native git and jq use on Windows
 trap 'rm -rf "$T"' EXIT
 fails=0
 printf '#!/usr/bin/env bash\necho "$1" >>"%s/log"\n[ -f "%s/down" ] && { echo "ssh: timed out"; exit 1; }\necho https://pages.test/x/\n' "$T" "$T" >"$T/fake"
@@ -25,4 +26,10 @@ check "non-HTML ignored" loose/n.md none ""
 check "missing file ignored" loose/gone.html none ""
 touch "$T/down"
 check "failed drop warns, does not block" loose/s.html "$T/loose/s.html" '"systemMessage"'
+rm "$T/down"
+if command -v cygpath >/dev/null; then # Claude on Windows may pass C:\ paths
+  : >"$T/log"
+  jq -n --arg f "$(cygpath -w "$T/repo/pages/a.html")" '{tool_input:{file_path:$f}}' | PAGE_DROP=$T/fake bash "$hook" >/dev/null
+  if [ "$(cat "$T/log")" = "$T/repo/pages" ]; then echo "ok: backslash path"; else echo "FAIL: backslash path ($(cat "$T/log"))"; fails=$((fails + 1)); fi
+fi
 [ "$fails" -eq 0 ]

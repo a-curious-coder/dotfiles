@@ -4,6 +4,7 @@
 # Other HTML in a repo is app source and stays local. Never blocks: a failed drop only warns.
 input=$(cat)
 f=$(jq -r '.tool_input.file_path // empty' <<<"$input")
+command -v cygpath >/dev/null && [ -n "$f" ] && f=$(cygpath -m "$f") # Windows: C:\x and /c/x both become C:/x, the form git prints
 case "$f" in *.html | *.htm) ;; *) exit 0 ;; esac
 [ -f "$f" ] || exit 0
 here=$(cd "$(dirname "$(realpath "$0")")" && pwd)
