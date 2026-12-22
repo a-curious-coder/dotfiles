@@ -47,40 +47,13 @@ end
 toolReviewTimer = hs.timer.doEvery(600, checkToolReview)
 checkToolReview()
 
--- Hands-free Dictation: VoiceType.app (dotfiles/voice-type) hears "wake up", "send message" and "go to sleep";
--- this starts and stops macOS Dictation in the front app. Dictation has typed the spoken command, so erase it first.
--- "Computer" holds Freefall's talk key (Ctrl+Space) until the next phrase ends, or 20 s.
-local ERASE = { send = #" send message.", sleep = #" go to sleep." }
-local freefallTimer
-local function freefallKey(down)
-  if freefallTimer then freefallTimer:stop(); freefallTimer = nil end
-  hs.eventtap.event.newKeyEvent({ "ctrl" }, "space", down):post()
-  if down then freefallTimer = hs.timer.doAfter(20, function() freefallKey(false) end) end
-end
-
-local function dictation(on)
-  local app = hs.application.frontmostApplication()
-  local ok = app and app:selectMenuItem(on and "^Start Dictation" or "^Stop Dictation", true)
-  if not ok and on then hs.alert.show("This app has no Start Dictation menu item", 2) end
-end
-
-local function erase(n)
-  for _ = 1, n do hs.eventtap.keyStroke({}, "delete", 0) end
-end
-
-hs.urlevent.bind("voice-type", function(_, params)
-  if params.freefall then
-    if params.freefall == "down" then hs.alert.show("Freefall: say the command", 1.5) end
-    return freefallKey(params.freefall == "down")
+-- VoiceType (~/Projects/personal/voice-type) says "start dictation": press the macOS Dictation shortcut, Control twice.
+hs.urlevent.bind("dictation-toggle", function()
+  local ctrl = hs.keycodes.map.ctrl
+  for _ = 1, 2 do
+    hs.eventtap.event.newKeyEvent(ctrl, true):post(); hs.timer.usleep(30000)
+    hs.eventtap.event.newKeyEvent(ctrl, false):post(); hs.timer.usleep(60000)
   end
-  if params.state == "on" then hs.alert.show("🎙 Dictation on", 1); return dictation(true) end
-  if not params.send and params.state ~= "off" then return end
-  dictation(false)
-  hs.timer.doAfter(0.5, function() -- let Dictation finish typing
-    erase(params.send and ERASE.send or ERASE.sleep)
-    if params.send then hs.eventtap.keyStroke({}, "return") end
-    if params.state == "off" then hs.alert.show("Dictation off", 1) else hs.timer.doAfter(0.3, function() dictation(true) end) end
-  end)
 end)
 
 -- The links on the review page. The command refuses a name that it does not know.
@@ -88,3 +61,5 @@ hs.urlevent.bind("tool-review", function(_, params)
   local args = params.keep and { "keep", params.keep } or params.seen and { "seen" }
   if args then toolReview(args, function(out) hs.alert.show(out, 3) end) end
 end)
+
+
