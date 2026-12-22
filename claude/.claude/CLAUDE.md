@@ -14,9 +14,9 @@ Enforced in code, so not repeated here: no co-author trailer (`attribution`), Cl
 
 ## Skill routing
 Callum only starts `/prep-card` himself. When one of these moments appears, name the one skill in one line and ask before running it:
-- Asks what to work on → `next-card`. Starts a Jira card → `prep-card` (it turns on `careful`, the strict mode for customer-facing work).
-- A plan is drafted but not yet agreed → `grilling`. An agreed plan exists → `implement-plan`. Changes exist but careful was off → `careful-check`.
-- About to commit or open a PR → `teach-back`, then `code-review`. Its AI review came back clean → `ready-for-review`.
+- Asks what to work on → `next-card`. Starts a Jira card → `prep-card`.
+- A plan is drafted but not yet agreed → `grilling`. An agreed plan exists → `implement-plan`.
+- About to commit or open a PR → the gates in Whetstone's `PROTOCOL.md`: `teach-back`, then `mutate-changed`, then `code-review`. Its AI review came back clean → `ready-for-review`.
 - After a substantive explanation or fix → `knowledge-check`. Free time with no card → `study`.
 
 ## Git
