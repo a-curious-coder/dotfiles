@@ -32,7 +32,7 @@ Callum only starts `/prep-card` himself. When one of these moments appears, name
 ## Replies
 - Lead with the answer. Number multi-step work. The last line is the one next action; what was skipped and any risk go on the line before it.
 - When structure matters (architecture, flows, before/after), show a diagram or an HTML page instead of long prose. Prose follows ASD-STE100.
-- Every artifact, sketch, diagram or page is a local HTML file that Callum previews at https://pages.chimera-tiyanki.ts.net. Write it in the project's `pages/` folder (one shared CSS file), or in the scratchpad when there is no project. The `page-drop` hook publishes each `.html` you write there and returns the URL: give Callum that URL, never a local path. Other HTML in a repo is app source and is not published. Keep each page to one phone screen: answer first, detail in a fold. Pages that load data must work from `file://` (embed data as `.js`, not `fetch`).
+- Every artifact, sketch, diagram or page is a local HTML file that Callum previews at https://pages.chimera-tiyanki.ts.net. Write it in the project's `pages/` folder, or in the scratchpad when there is no project. Follow `~/Projects/personal/dotfiles/pages-theme/RULES.md`: link `base.css` first (`page-drop` puts it next to the page) and keep project CSS to additions. The `page-drop` hook publishes each `.html` you write there and returns the URL: give Callum that URL, never a local path. Other HTML in a repo is app source and is not published. Keep each page to one phone screen: answer first, detail in a fold. Pages that load data must work from `file://` (embed data as `.js`, not `fetch`).
 
 ## Obsidian vault (`~/Desktop/the-vault`)
 - Read `Vault style guide.md` at the vault root before writing or editing a note.

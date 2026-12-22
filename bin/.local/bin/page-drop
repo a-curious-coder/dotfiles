@@ -8,14 +8,19 @@ URL=${PAGES_URL:-https://pages.chimera-tiyanki.ts.net}
 
 target=${1:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)/pages}
 shopt -s nullglob globstar
+# The house theme lives in dotfiles; a copy goes next to every page so `href="base.css"` works from file:// too.
+theme=$(dirname "$(readlink -f "$0")")/../../../pages-theme/base.css
+put_theme() { [ -f "$theme" ] && { cmp -s "$theme" "$1/base.css" || command cp -f "$theme" "$1/base.css"; }; return 0; }
 if [ -f "$target" ]; then
   dir=$(cd "$(dirname "$target")" && pwd -P)
+  put_theme "$dir"
   files=("$dir/$(basename "$target")" "$dir"/*.css)
   page=$(basename "$target")
   root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) && project=$(basename "$root") || project=scratch
 else
   [ -d "$target" ] || { echo "page-drop: no pages folder or file at $target" >&2; exit 1; }
   dir=$(cd "$target" && pwd -P)
+  put_theme "$dir"
   files=("$dir"/**)
   page=
   project=$(basename "$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null || dirname "$dir")")
