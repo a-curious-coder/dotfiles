@@ -1,0 +1,284 @@
+#!/usr/bin/python3
+"""tool-review: which of the tools I built do I use? Hammerspoon runs `--if-due` and opens the page.
+
+  tool-review              build the page now and print its path (does not count as a review)
+  tool-review --if-due     the scheduled review: first 2027-01-05, then the first Monday of each month
+  tool-review keep NAME    never list this tool or job again
+  tool-review seen         I read the review
+  tool-review on           start again after it retired itself
+  tool-review --self-test
+It reads logs that already exist and deletes nothing. It keeps names and counts, never prompt text.
+"""
+import datetime as dt, html, json, os, plistlib, re, shutil, subprocess, sys
+from collections import Counter
+from pathlib import Path
+from urllib.parse import quote
+
+HOME = Path.home()
+STATE_DIR = HOME / ".local/state/tool-review"
+STATE, PAGE = STATE_DIR / "state.json", STATE_DIR / "review.html"
+SKILLS, BIN = HOME / ".claude/skills", HOME / ".local/bin"
+THEME = HOME / "Projects/personal/dotfiles/pages-theme/base.css"
+MINE = (str(HOME / "Projects/personal"), str(HOME / "nourish-loom"))
+NOT_MINE = ("/.agents/",)                    # installed skills, not built by me
+SKIP = {"_shared", "synced", "ovis-setup", "ovis-workspace", "ego-browser",   # installed or support files
+        "daily-brief", "page-drop", "cpu-hog-watch.sh", "tool-review"}  # other scripts start these
+DAYS = 30
+FIRST = dt.date(2027, 1, 5)
+
+
+def load():
+    default = {"next_due": FIRST.isoformat(), "keep": [], "unused": {}, "unanswered": 0, "retired": False}
+    return {**default, **json.loads(STATE.read_text())} if STATE.exists() else default
+
+
+def save(state):
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    temporary = STATE.with_suffix(".tmp")
+    temporary.write_text(json.dumps(state, indent=1))
+    temporary.replace(STATE)
+
+
+def first_monday_after(day):
+    first = (day.replace(day=1) + dt.timedelta(days=32)).replace(day=1)
+    return first + dt.timedelta(days=(7 - first.weekday()) % 7)
+
+
+def json_lines(path):
+    for line in path.read_text(errors="replace").splitlines():
+        try:
+            yield json.loads(line)
+        except ValueError:
+            continue
+
+
+def tools():
+    """name -> (kind, path)"""
+    found = {}
+    for path in SKILLS.iterdir():
+        real = str(path.resolve())
+        if path.name[0] != "." and path.name not in SKIP and (path / "SKILL.md").exists() \
+                and not any(part in real for part in NOT_MINE):
+            found[path.name] = ("skill", path)
+    for path in BIN.iterdir():
+        if path.name in SKIP or path.name[0] == "." or not path.is_file():
+            continue
+        if path.is_symlink():
+            mine = str(path.resolve()).startswith(MINE)
+        else:
+            mine = path.open("rb").read(40).startswith((b"#!/bin/bash", b"#!/usr/bin/env bash", b"#!/bin/zsh"))
+        if mine:
+            found[path.name] = ("command", path)
+    return found
+
+
+def skill_uses(since):
+    """A typed /name and the skill log can record the same use, so count one per minute."""
+    uses, prompts = set(), []
+    for row in json_lines(HOME / ".claude/logs/skill-usage.jsonl"):
+        when = dt.datetime.strptime(row["ts"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc).timestamp()
+        if when >= since and row.get("skill"):
+            uses.add((row["skill"].split(":")[-1], int(when // 60)))
+    for row in json_lines(HOME / ".claude/history.jsonl"):
+        when = row.get("timestamp", 0) / 1000
+        if when >= since:
+            text = row.get("display", "")
+            prompts.append(text.lower())
+            typed = re.match(r"/([\w:-]+)", text)
+            if typed:
+                uses.add((typed.group(1).split(":")[-1], int(when // 60)))
+    return Counter(name for name, _ in uses), prompts
+
+
+def command_uses(since, names):
+    counts = Counter()
+    text = (HOME / ".zsh_history").read_bytes().decode("utf-8", "replace")
+    for when, line in re.findall(r"^: (\d+):\d+;(.*)$", text, re.M):
+        if int(when) >= since:
+            for part in re.split(r"\|\||&&|[|;]", line):
+                word = os.path.basename((part.split() or [""])[0])
+                if word in names:
+                    counts[word] += 1
+    return counts
+
+
+def menu_uses(since):
+    path = STATE_DIR / "menu.jsonl"
+    rows = [row for row in json_lines(path) if row["ts"] >= since] if path.exists() else []
+    return Counter(row["action"] for row in rows)
+
+
+def suggestion(unused, prompts):
+    """The unused skill whose own trigger phrases I typed most often."""
+    best = (0, None, None)
+    for name in unused:
+        head = (SKILLS / name / "SKILL.md").read_text(errors="replace").split("\n---", 1)[0].lower()
+        for phrase in re.findall(r'"([^"\n]{8,60})"', head):
+            hits = sum(phrase.strip(" ?.,") in prompt for prompt in prompts)
+            best = max(best, (hits, name, phrase), key=lambda item: item[0])
+    return best if best[0] else None
+
+
+def broken_jobs(keep):
+    bad = []
+    status = {}
+    listing = subprocess.run(["/bin/launchctl", "list"], capture_output=True, text=True).stdout
+    for line in listing.splitlines()[1:]:
+        pid, code, label = line.split("\t")
+        status[label] = (pid, code)
+    for path in sorted((HOME / "Library/LaunchAgents").glob("com.*.plist")):
+        if not path.name.startswith(("com.callum", "com.banking-dashboard")):
+            continue
+        job = plistlib.loads(path.read_bytes())
+        pid, code = status.get(job["Label"], ("-", "off"))
+        reason = "it is turned off" if code == "off" else f"last result {code}" if pid == "-" and code != "0" else ""
+        log = Path(job.get("StandardErrorPath") or job.get("StandardOutPath") or "/nonexistent")
+        if log.is_file():
+            tail = "\n".join(log.read_bytes()[-2000:].decode("utf-8", "replace").splitlines()[-5:])
+            if re.search(r"not permitted|command not found|Traceback|No such file", tail):
+                reason = "its log ends with an error"
+        if reason and job["Label"] not in keep:
+            bad.append((job["Label"], reason))
+    return bad
+
+
+def review(state, today):
+    since = dt.datetime.combine(today - dt.timedelta(days=DAYS), dt.time()).timestamp()
+    mine, problems, uses, prompts, readable = tools(), [], Counter(), [], set()
+    try:
+        counts, prompts = skill_uses(since)
+        uses += counts
+        readable.add("skill") if counts else problems.append("Skill log: no uses found in 30 days")
+    except (OSError, KeyError, ValueError) as error:
+        problems.append(f"Skill log: {type(error).__name__}")
+    names = {name for name, (kind, _) in mine.items() if kind == "command"}
+    try:
+        uses += command_uses(since, names)
+        readable.add("command")
+    except OSError as error:
+        problems.append(f"Terminal history: {type(error).__name__}")
+    used, unused, new = [], [], []
+    for name, (kind, path) in sorted(mine.items()):
+        if uses[name]:
+            used.append((name, kind, uses[name]))
+        elif kind not in readable or name in state["keep"]:
+            continue
+        elif min(path.lstat().st_birthtime, path.stat().st_birthtime) >= since:
+            new.append(name)
+        else:
+            unused.append((name, kind))
+    used.sort(key=lambda row: -row[2])
+    return dict(used=used, unused=unused, new=new, problems=problems, menu=menu_uses(since),
+                jobs=broken_jobs(state["keep"]), tip=suggestion([n for n, k in unused if k == "skill"], prompts))
+
+
+def render(data, state, today):
+    e = html.escape
+    link = lambda query, text: f'<a href="hammerspoon://tool-review?{query}">{text}</a>'
+    row = lambda name, kind: (f"<tr><td>{e(name)}<br><small>{kind}</small></td>"
+                              f'<td class="num">{link("keep=" + quote(name), "Keep")}</td></tr>')
+    retire = [(n, k) for n, k in data["unused"] if state["unused"].get(n, 0) >= 2]
+    waiting = [(n, k) for n, k in data["unused"] if (n, k) not in retire]
+    total = len(data["used"]) + len(data["unused"])
+    out = [f"<h1>You used {len(data['used'])} of {total} tools in {DAYS} days</h1>"]
+    for problem in data["problems"]:
+        out.append(f"<p><strong>This review is not complete. {e(problem)}.</strong></p>")
+    for label, reason in data["jobs"]:
+        ignore = link("keep=" + quote(label), "Ignore it")
+        out.append(f"<p><strong>Broken job:</strong> {e(label)}: {e(reason)}. {ignore}</p>")
+    if data["tip"]:
+        hits, name, phrase = data["tip"]
+        out.append(f"<p><strong>Try one thing:</strong> <code>/{e(name)}</code>. You typed “{e(phrase)}” "
+                   f"{hits} time{'s' if hits > 1 else ''}, and this skill does that.</p>")
+    opened = data["menu"]["open"]
+    out.append(f"<p><strong>Option+Space menu:</strong> opened {opened} time{'' if opened == 1 else 's'}.</p>")
+    out.append(f"<p>{link('seen=1', 'I have read this')}</p>")
+    if retire:
+        out.append("<h2>Retire these?</h2><p>Not used in two reviews. Nothing is deleted until you ask Claude.</p>"
+                   "<table>" + "".join(row(*item) for item in retire) + "</table>")
+    out.append(f"<details><summary>Not used: {len(waiting)}</summary><table>"
+               + "".join(row(*item) for item in waiting) + "</table></details>")
+    out.append(f"<details><summary>Used: {len(data['used'])}</summary><table>"
+               + "".join(f'<tr><td>{e(n)}<br><small>{k}</small></td><td class="num">{c}</td></tr>' for n, k, c in data["used"])
+               + "</table></details>")
+    notes = [f"Menu: {e(action)}, {count}" for action, count in data["menu"].most_common() if action != "open"]
+    notes += ["New, too early to judge: " + e(", ".join(data["new"]))] if data["new"] else []
+    notes += ["Kept: " + e(", ".join(state["keep"]))] if state["keep"] else []
+    notes.append("Only commands that you type count. Commands that Claude runs do not.")
+    out.append("<details><summary>Detail</summary>" + "".join(f"<p>{note}</p>" for note in notes) + "</details>")
+    return ('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+            f'<title>Tool review {today}</title><link rel="stylesheet" href="base.css"><body><main>'
+            + "\n".join(out) + "</main></body></html>")
+
+
+def build(state, today):
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    data = review(state, today)
+    if THEME.exists():
+        shutil.copyfile(THEME, STATE_DIR / "base.css")
+    return data
+
+
+def scheduled(now):
+    state = load()
+    if state["retired"] or now.weekday() > 4 or not 10 <= now.hour < 18 or now.date().isoformat() < state["next_due"]:
+        return
+    if state["unanswered"] >= 2:
+        state["retired"] = True
+        save(state)
+        print("RETIRED")
+        return
+    data = build(state, now.date())
+    names = {name for name, _ in data["unused"]}
+    if not data["problems"]:                  # a review that could not read its data proves nothing
+        state["unused"] = {name: state["unused"].get(name, 0) + 1 for name in names}
+    PAGE.write_text(render(data, state, now.date()))
+    state["next_due"] = first_monday_after(now.date()).isoformat()
+    state["unanswered"] += 1
+    save(state)
+    print(PAGE)
+
+
+def self_test():
+    assert first_monday_after(dt.date(2027, 1, 5)) == dt.date(2027, 2, 1)
+    assert first_monday_after(dt.date(2027, 12, 31)) == dt.date(2028, 1, 3)
+    data = dict(used=[("a", "skill", 3)], unused=[("<b>", "command"), ("c", "skill")], new=[], problems=["Skill log: gone"],
+                menu=Counter(open=1), jobs=[("job", "last result 1")], tip=(2, "c", "what next"))
+    page = render(data, {"keep": [], "unused": {"c": 2}}, FIRST)
+    assert "1 of 3 tools" in page and "not complete" in page and "&lt;b&gt;" in page and "<b>" not in page
+    assert "Retire these?" in page and "Broken job" in page and "opened 1 time." in page
+    print("ok")
+
+
+def main(args):
+    state = load()
+    if not args:
+        today = dt.date.today()
+        PAGE.write_text(render(build(state, today), state, today))
+        print(PAGE)
+    elif args == ["--if-due"]:
+        scheduled(dt.datetime.now())
+    elif args == ["--self-test"]:
+        self_test()
+    elif args[0] == "keep" and len(args) == 2 and (args[1] in tools() or (HOME / "Library/LaunchAgents" / f"{os.path.basename(args[1])}.plist").exists()):
+        state["keep"] = sorted({*state["keep"], args[1]})
+        state["unused"].pop(args[1], None)
+        state["unanswered"] = 0
+        save(state)
+        print(f"Kept {args[1]}")
+    elif args == ["seen"]:
+        state["unanswered"] = 0
+        save(state)
+        print("Review marked as read")
+    elif args == ["on"]:
+        state.update(retired=False, unanswered=0)
+        save(state)
+        print(f"On. Next review: {state['next_due']}")
+    elif args[0] == "keep" and len(args) == 2:
+        sys.exit(f"I do not know a tool or job named {args[1]}")
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

@@ -33,7 +33,7 @@ stow zsh starship nvim ghostty claude direnv herdr yazi btop lazygit lazydocker 
 stow hypr kanshi waybar rofi swaync wlogout
 
 # macOS only
-stow llama opencode
+stow llama opencode hammerspoon
 ```
 
 Remove a package with `stow -D <package>`.
@@ -95,6 +95,7 @@ installation the same way.
 |---------|----------|
 | `llama/` | llama.cpp local model server config |
 | `opencode/` | opencode config (routed through the local llama.cpp server) |
+| `hammerspoon/` | `Option+Space` menu: create an Obsidian note or find a file (macOS, `brew install --cask hammerspoon`) |
 
 Not stow packages:
 

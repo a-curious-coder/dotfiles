@@ -60,7 +60,7 @@ main() {
   if [[ "$platform" == "linux" ]]; then
     platform_packages=(hypr kanshi waybar rofi swaync wlogout)
   elif [[ "$platform" == "macos" ]]; then
-    platform_packages=(llama opencode)
+    platform_packages=(llama opencode hammerspoon)
   fi
 
   echo "Running modern tools installer..."

@@ -50,7 +50,7 @@ stow hypr kanshi waybar rofi swaync wlogout
 ### macOS only
 
 ```bash
-stow llama opencode
+stow llama opencode hammerspoon
 ```
 
 ### Common optional tools
