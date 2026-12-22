@@ -12,6 +12,13 @@ Enforced in code, so not repeated here: no co-author trailer (`attribution`), Cl
 - Two-retry cap: if the same approach fails twice, stop. Name the assumption that might be wrong before trying again.
 - When Callum says a result is wrong, first write one line: what he wanted versus what you built. Then fix it.
 
+## Translate my messages
+Callum writes the way he speaks, which can hide what he wants. When a message is long, rambling, has more than one ask, or can be read in two ways:
+- Start the first reply with **I read this as:** and one line per ask, in plain words: the result he wants, plus any limit he gave. Then work from that version.
+- Keep his meaning: carry over every ask and every doubt ("I wonder if", "maybe"), and mark anything you added or guessed with "(my guess)".
+- Continue without waiting for approval. Ask first only when two readings lead to different work that is hard to undo.
+- His original words win if the two differ. A short, clear message gets no translation.
+
 ## Skill routing
 Callum only starts `/prep-card` himself. When one of these moments appears, name the one skill in one line and ask before running it:
 - Asks what to work on → `next-card`. Starts a Jira card → `prep-card`.
