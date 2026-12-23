@@ -3,6 +3,7 @@
 POST /tool   PostToolUse (Write|Edit|MultiEdit|NotebookEdit|Bash): marks the repo changed, so its
              gauntlet reruns in the background; publishes an HTML sketch (URL now, upload in the background).
 POST /stop   Stop: the repo gauntlet verdict, usually ready before the stop; uploads changed pages/.
+POST /gate   a PROTOCOL.md gate records what it saw, for the commit nudge on /tool.
 GET  /health liveness for the rot check and the SessionStart warning.
 
 Same rules as the command hooks it replaces (gauntlet.sh, page-drop-hook.sh, page-drop-stop.sh), which
@@ -11,6 +12,7 @@ Usage: python hookd.py [port]      (default 8789; listens on 127.0.0.1 only)
 """
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -197,6 +199,91 @@ def url(*parts: str) -> str:
     return "/".join([PAGES_URL, DEVICE, *(quote(p) for p in parts)])
 
 
+# Commit nudge: the PROTOCOL.md gates each record the file contents they saw; a commit is compared with that.
+GATES = ("teach-back", "mutate-changed", "code-review")
+NUDGE_LINES = 20  # changed code lines; below this the whole diff is readable at a glance, so no nudge
+CODE = {".py", ".rb", ".rake", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".vue", ".sh", ".ps1", ".go",
+        ".rs", ".swift", ".kt", ".java", ".c", ".h", ".cpp", ".sql", ".lua"}
+ARG = r"""(?:"[^"]*"|'[^']*'|[^\s;&|]+)"""
+COMMIT = re.compile(rf"(?:^|[;&|\n(])\s*(?:\w+={ARG}\s+)*git(?:\s+-[cC]\s+{ARG}|\s+--?[\w-]+(?:=\S+)?)*\s+commit(?=\s|$|[;&|)])")
+
+
+NUDGED: dict = {}  # repo -> the commit last nudged about
+
+
+def git_z(root: Path, *args: str) -> list[str]:
+    """NUL-separated git output, stdout only (a CRLF warning on stderr must not look like a path)."""
+    r = subprocess.run(["git", "-C", str(root), *args], capture_output=True, encoding="utf-8",
+                       errors="replace", timeout=10, creationflags=NO_WINDOW)
+    return [p for p in r.stdout.split("\0") if p]
+
+
+def gates_file(root: Path) -> Path:
+    return root / git_z(root, "rev-parse", "--git-path", "gates.json")[0].strip()
+
+
+def read_gates(root: Path) -> dict:
+    try:
+        return json.loads(gates_file(root).read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def on_gate(body: dict) -> dict:
+    gate, root = body.get("gate"), repo_root(Path(body.get("cwd") or "."))
+    if gate not in GATES or root is None:
+        return {"ok": False, "error": f"need cwd in a git repo and gate in {GATES}"}
+    paths = git_z(root, "diff", "--name-only", "--no-renames", "-z", "HEAD")
+    paths += git_z(root, "ls-files", "--others", "--exclude-standard", "-z")
+    paths = [p for p in paths if (root / p).is_file()]
+    blobs = git_z(root, "hash-object", "--", *paths)[0].split() if paths else []
+    seen = [f"{b} {p}" for b, p in zip(blobs, paths)]
+    for entry in git_z(root, "ls-files", "-s", "-z", "--", *paths) if paths else []:
+        meta, p = entry.split("\t", 1)
+        seen.append(f"{meta.split()[1]} {p}")  # staged content, when it differs from the working tree
+    gates = read_gates(root)
+    gates[gate] = seen
+    gates_file(root).write_text(json.dumps(gates))
+    return {"ok": True, "files": len(paths)}
+
+
+def commit_nudge(command: str, cwd: Path) -> str | None:
+    bare = re.sub(r"""<<-?[ \t]*(['"]?)(\w+)\1[^\n]*\n[\s\S]*?\n[ \t]*\2(?=\s|\)|$)""", " ", command)
+    if not COMMIT.search(re.sub(r""""(?:\\[\s\S]|[^"\\])*"|'[^']*'""", '""', bare)):
+        return None
+    for pattern in (rf"^\s*cd\s+({ARG})\s*(?:&&|;|\n)", rf"\bgit\s+-C\s+({ARG})"):
+        if m := re.search(pattern, command):
+            cwd = cwd / Path(re.sub(r"^\$\{?HOME\}?", "~", m[1].strip("\"'"))).expanduser()
+    root = repo_root(cwd)
+    if root is None:
+        return None
+    # PostToolUse: HEAD is the commit just made. An old HEAD means this command made none.
+    head = git_z(root, "log", "-1", "--format=%ct %H")
+    if not head or time.time() - int(head[0].split()[0]) > 300 or NUDGED.get(root) == head[0]:
+        return None  # no new commit; a failed retry must not repeat the last nudge
+    NUDGED[root] = head[0]
+    show = ["diff-tree", "-r", "--root", "--no-commit-id", "--no-renames", "-z"]
+    stats = [s.split("\t", 2) for s in git_z(root, *show, "--numstat", "HEAD")]
+    lines = {p: int(a) + int(d) for a, d, p in stats if a != "-" and Path(p).suffix.lower() in CODE}
+    if sum(lines.values()) < NUDGE_LINES:
+        return None  # also covers notes and docs repos: only code files count
+    raw = git_z(root, *show, "HEAD")  # ":mode mode oldblob newblob status", path, ...
+    blobs = {p: meta.split()[3] for meta, p in zip(raw[::2], raw[1::2]) if meta.split()[4] != "D"}
+    gates, missing = read_gates(root), []
+    for gate in GATES:
+        if gate not in gates:
+            missing.append(f"{gate} (never recorded here)")
+        elif stale := [p for p in lines if p in blobs and f"{blobs[p]} {p}" not in gates[gate]]:
+            missing.append(f"{gate} (did not see the committed {', '.join(stale[:3])}{' ...' if len(stale) > 3 else ''})")
+    if not missing:
+        return None
+    return (f"Commit nudge (not a block): {sum(lines.values())} code lines committed; gates not run on this diff: "
+            f"{'; '.join(missing)}. Order (whetstone PROTOCOL.md): teach-back, mutate-changed, code-review. "
+            "Before any push, run them or tell Callum which you skip and why. A gate that did run is recorded, "
+            "before the commit, with: curl -s 127.0.0.1:8789/gate -d "
+            "'{\"gate\":\"<name>\",\"cwd\":\"'\"$(git rev-parse --show-toplevel)\"'\"}'")
+
+
 def on_tool(body: dict) -> dict:
     tool, inp = body.get("tool_name", ""), body.get("tool_input") or {}
     raw = inp.get("file_path") or inp.get("notebook_path")
@@ -204,6 +291,9 @@ def on_tool(body: dict) -> dict:
     repo = gauntlet_repo(path if path.is_dir() else path.parent)
     if repo:
         repo.bump()
+    if tool == "Bash" and (nudge := commit_nudge(inp.get("command") or "", path)):
+        return {"systemMessage": nudge.split(". Order")[0],
+                "hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": nudge}}
     if tool not in ("Write", "Edit", "MultiEdit") or not raw or path.suffix.lower() not in (".html", ".htm") or not path.is_file():
         return {}
     root = repo_root(path.parent)
@@ -235,6 +325,10 @@ def on_stop(body: dict) -> dict:
     if root and changed_pages(root) and str(root / "pages") not in uploading:
         threading.Thread(target=upload, args=(root / "pages", root), daemon=True).start()
         messages.append(f"Pages uploading: {url(root.name)}/")
+    if root and (root / ".git" / "mutate-changed").is_file():  # opt-in per repo; the command detaches itself
+        subprocess.Popen([sys.executable, "-I", str(HOME / ".claude/skills/mutate-changed/scripts/mutate_changed.py"),
+                          "--background"], cwd=root, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         creationflags=NO_WINDOW)
     with lock:
         messages += warnings
         warnings.clear()
@@ -275,7 +369,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
-            handler = {"/tool": on_tool, "/stop": on_stop}.get(self.path)
+            handler = {"/tool": on_tool, "/stop": on_stop, "/gate": on_gate}.get(self.path)
             self.reply(handler(body) if handler else {}, 200 if handler else 404)
         except Exception as e:  # a hook must never wedge Claude: answer, and say what broke
             print(f"{self.path}: {e!r}", file=sys.stderr)

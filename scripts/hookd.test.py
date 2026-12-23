@@ -180,6 +180,29 @@ class Hookd(unittest.TestCase):
         finally:
             (TMP / "down").unlink()
 
+    def test_commit_nudge(self):
+        r = make_repo(HOME / "Projects/personal/nudge")
+        def commit(name: str, lines: int, command: str = 'git commit -m "x"') -> str:
+            (r / name).write_text("".join(f"{name} {i} {time.time()}\n" for i in range(lines)))
+            git(r, "add", "-A")
+            git(r, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "commit", "-qm", "x")
+            out = self.post("/tool", {"tool_name": "Bash", "cwd": str(TMP), "tool_input": {"command": f"cd {r.as_posix()} && {command}"}})
+            return out.get("hookSpecificOutput", {}).get("additionalContext", "")
+        self.assertEqual(commit("small.py", 5), "", "small diff")
+        self.assertEqual(commit("notes.md", 50), "", "not code")
+        self.assertEqual(commit("a.py", 30, "echo 'git commit'"), "", "quoted text is not a commit")
+        self.assertIn("teach-back (never recorded here)", commit("b.py", 30))
+
+        (r / "c.py").write_text("c\n" * 30)  # untracked when the gates see it
+        for gate in hookd.GATES:
+            self.assertTrue(self.post("/gate", {"gate": gate, "cwd": str(r)})["ok"])
+        git(r, "add", "-A")
+        git(r, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "commit", "-qm", "x")
+        body = {"tool_name": "Bash", "cwd": str(r), "tool_input": {"command": "git commit -m x"}}
+        self.assertEqual(self.post("/tool", body), {}, "every gate saw this content")
+        self.assertIn("code-review (did not see the committed c.py)", commit("c.py", 30))
+        self.assertFalse(self.post("/gate", {"gate": "nope", "cwd": str(r)})["ok"])
+
     def test_url_matches_page_drop(self):
         """The URL hookd promises must be where page-drop actually puts the page."""
         d = TMP / "parity"
