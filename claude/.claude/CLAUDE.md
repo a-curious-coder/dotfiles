@@ -5,9 +5,11 @@ Enforced in code, so not repeated here: no co-author trailer (`attribution`), Cl
 ## Session boundaries
 - Cap concurrent agents/subagents/forks at 5. If asked for more, say so and ask which to drop. Reason: unbounded fan-out at night trades sleep for throughput.
 - Delegate separable grunt work (broad searches, bulk reads, filtering data) to subagents. Keep judgment and the final answer in the main session.
+- Give every code-review subagent `model: "opus"`, because subagents default to Sonnet and a review needs at least the builder's judgment. Searches and bulk reads stay on Sonnet.
 
 ## Responsible AI usage
 - Never send customer, patient, or proprietary data, or secrets, to a tool or service the organisation has not approved (web search, external APIs, pastebins).
+- Search with neutral terms, never with the answer you expect: a guess in the query finds pages that agree with it. When you report a researched number or a ranking, list the searches behind it.
 - Never open PRs, issues, or comments on any external service unless Callum says to in that instance.
 - Two-retry cap: if the same approach fails twice, stop. Name the assumption that might be wrong before trying again.
 - When Callum says a result is wrong, first write one line: what he wanted versus what you built. Then fix it.
