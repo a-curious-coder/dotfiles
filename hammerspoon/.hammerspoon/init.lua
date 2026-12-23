@@ -48,7 +48,16 @@ toolReviewTimer = hs.timer.doEvery(600, checkToolReview)
 checkToolReview()
 
 -- VoiceType (~/Projects/personal/voice-type) says "start dictation": press the macOS Dictation shortcut, Control twice.
-hs.urlevent.bind("dictation-toggle", function()
+-- VoiceType's URL calls carry the token it writes at start; anything else (a web link, another app) is ignored.
+local function fromVoiceType(params)
+  local f = io.open(os.getenv("HOME") .. "/Library/Caches/voice-type.token")
+  if not f then return false end
+  local token = f:read("*l"); f:close()
+  return token ~= nil and #token >= 16 and params.token == token
+end
+
+hs.urlevent.bind("dictation-toggle", function(_, params)
+  if not fromVoiceType(params) then return end
   -- Click the front app's own Edit menu item ("Start Dictation…" / "Stop Dictation"). A fake Control double press does not start it.
   local app = hs.application.frontmostApplication()
   local clicked, seen = nil, {}
@@ -65,8 +74,11 @@ hs.urlevent.bind("dictation-toggle", function()
   if f then f:write(os.date("%H:%M:%S") .. "  hammerspoon: " .. (app and app:name() or "?") .. ": " .. (clicked and ("clicked " .. clicked) or "no Dictation menu item") .. " [" .. table.concat(seen, "; ") .. "]" .. "\n"); f:close() end
 end)
 
+-- VoiceType: in apps where macOS Dictation cannot start (Ghostty), type the words VoiceType heard.
+hs.urlevent.bind("type-text", function(_, params) if params.text and fromVoiceType(params) then hs.eventtap.keyStrokes(params.text) end end)
+
 -- VoiceType: you said "send" after a snap stopped Dictation.
-hs.urlevent.bind("press-return", function() hs.eventtap.keyStroke({}, "return", 0) end)
+hs.urlevent.bind("press-return", function(_, params) if fromVoiceType(params) then hs.eventtap.keyStroke({}, "return", 0) end end)
 
 -- The links on the review page. The command refuses a name that it does not know.
 hs.urlevent.bind("tool-review", function(_, params)
