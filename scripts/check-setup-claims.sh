@@ -2,6 +2,7 @@
 # Rot check: every claim CLAUDE.md makes about the live setup must still be true.
 # 1. "Enforced in code" items are in settings.  2. Hook files that settings run exist.
 # 3. Skills named in "Skill routing" are installed.  4. Whetstone's settings copy matches live.
+# 5. CLAUDE.md loads the feature map, and each path in the map exists.
 # Paths come from env so the test can point them at fixtures.
 set -uo pipefail
 settings=${SETUP_SETTINGS:-$HOME/.claude/settings.json}
@@ -63,6 +64,16 @@ fi
 if [ -f "$copy" ]; then
   diff -q <(jq -S . "$settings") <(tr -d '\r' <"$copy" | jq -S .) >/dev/null ||
     fail "whetstone copy $copy differs from live settings; refresh it (see claude-config/README.md)"
+fi
+
+# 5. The map lists Mac paths, so only the Mac can check them.
+map=${SETUP_FEATURE_MAP:-$(dirname "$0")/../docs/feature-map.md}
+if [ "${SETUP_OS:-$(uname -s)}" = Darwin ]; then
+  rg -q '^@.*feature-map[.]md$' "$claude_md" || fail "CLAUDE.md does not import the feature map"
+  [ -f "$map" ] || fail "feature map $map does not exist"
+  while read -r p; do
+    [ -e "$HOME/${p#??}" ] || fail "feature map names $p, which does not exist"
+  done < <(rg -o '`~/[^`]+`' "$map" | tr -d '`')
 fi
 
 [ "$fails" -eq 0 ] && echo "setup claims: all true"

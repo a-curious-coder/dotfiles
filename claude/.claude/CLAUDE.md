@@ -2,6 +2,8 @@
 
 Enforced in code, so not repeated here: no co-author trailer (`attribution`), Claude in Chrome and remote artifacts or Claude Docs denied (`permissions.deny`), the 11 PM check, `rg`/`fd` over `grep`/`find`, `sd prime` at session start, and publishing HTML pages with `page-drop` (hooks).
 
+@~/Projects/personal/dotfiles/docs/feature-map.md
+
 ## Session boundaries
 - Cap concurrent agents/subagents/forks at 5. If asked for more, say so and ask which to drop. Reason: unbounded fan-out at night trades sleep for throughput.
 - Delegate separable grunt work (broad searches, bulk reads, filtering data) to subagents. Keep judgment and the final answer in the main session.
@@ -25,7 +27,7 @@ Callum writes the way he speaks, which can hide what he wants. When a message is
 Callum only starts `/prep-card` himself. When one of these moments appears, name the one skill in one line and ask before running it:
 - Asks what to work on → `next-card`. Starts a Jira card → `prep-card`.
 - A plan is drafted but not yet agreed → `grilling`. An agreed plan exists → `implement-plan`.
-- About to commit or open a PR → the gates in Whetstone's `PROTOCOL.md`: `teach-back`, then `mutate-changed`, then `code-review`. Its AI review came back clean → `ready-for-review`.
+- About to commit or open a PR → the gates in Whetstone's `PROTOCOL.md`: see it work (customer-facing only: `start-runtime`, `ego-browser`), `teach-back`, then `mutate-changed`, then `code-review`. Its AI review came back clean → `ready-for-review`.
 - After a substantive explanation or fix → `knowledge-check`. Free time with no card → `study`.
 
 ## Git
