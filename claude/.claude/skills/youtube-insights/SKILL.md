@@ -89,3 +89,37 @@ the speaker discusses." State the content directly.
 ```
 
 Omit a section entirely if there's nothing in it — don't pad with "N/A".
+
+## Step 4: Offer to save it
+
+The calling session does this step, not the subagent. Show the summary first,
+then end the reply with one question: "Save this to `Clippings/`?" Write
+nothing until the user says yes. If they already asked to save it, skip the
+question.
+
+On yes:
+
+1. Read `Vault style guide.md` at the vault root (`access-obsidian-vault` finds
+   the vault).
+2. Search the vault for the video ID. If a note already has it, name that note
+   and stop. Never overwrite a note, including one with the same filename.
+3. Write the summary to `Clippings/[Video title].md`. Remove characters that a
+   filename cannot hold (`/ \ : * ? " < > | # ^ [ ]`). Use this frontmatter:
+
+```yaml
+---
+created: YYYY-MM-DD
+tags:
+  - ai-drafted
+categories:
+  - "[[Clippings]]"
+topics:
+  - "[[an existing vault topic]]"
+source: https://www.youtube.com/watch?v=VIDEO_ID
+author:
+  - "[[Channel name]]"
+title: "Video title"
+---
+```
+
+For a pasted transcript with no URL, leave out `source` and search by title.
