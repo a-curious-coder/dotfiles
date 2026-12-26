@@ -10,6 +10,13 @@ VAULT="${CLAUDE_VAULT:-$ALIAS}"
 # Checked paths become /c/x below, so a C:/x vault would never match them.
 # Windows paths also ignore letter case.
 command -v cygpath >/dev/null 2>&1 && { VAULT=$(cygpath -u "$VAULT"); shopt -s nocasematch; }
+# WSL: the vault is on the Windows side (/mnt/c, case-insensitive). CLAUDE_VAULT may arrive as C:/...
+if command -v wslpath >/dev/null 2>&1; then
+  case "$VAULT" in [A-Za-z]:[/\\]*) VAULT=$(wslpath -u "$VAULT") ;; esac
+  # shortcut: assumes the Windows user is callu; change if the vault moves.
+  [ -d "$VAULT" ] || VAULT=/mnt/c/Users/callu/Documents/my-vault
+  shopt -s nocasematch
+fi
 
 command -v jq >/dev/null 2>&1 || { echo "vault-private-guard: jq not found, blocking to be safe" >&2; exit 2; }
 

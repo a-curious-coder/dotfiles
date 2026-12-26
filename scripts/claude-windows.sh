@@ -66,11 +66,11 @@ SD='[ -d .seeds ] && command -v sd >/dev/null && sd prime || true'
 cp "$C/settings.json" "$C/settings.json.bak"
 jq --arg guard "$(run vault-private-guard.sh)" --arg rgfd "$(run prefer-rg-fd.sh)" \
    --arg skill "$(run log-skill-usage.sh)" --arg night "$NIGHT" --arg sd "$SD" \
-   --arg doctor "python3 -I \"$H/ai-doctor.py\" --hook" \
+   --arg doctor "[ -f \"$H/ai-doctor.py\" ] || exit 0; python3 -I \"$H/ai-doctor.py\" --hook" \
    --arg vault "$(cygpath -u "$VAULT_REAL")" \
-   --arg herdr "powershell -NoProfile -ExecutionPolicy Bypass -File \"$(cygpath -w "$PKG/hooks/herdr-agent-state.ps1")\" session" \
-   --arg usage "powershell -NoProfile -ExecutionPolicy Bypass -File \"$(cygpath -w "$PKG/hooks/claude-usage-context.ps1")\"" \
-   --arg status "powershell -ExecutionPolicy Bypass -File \"$(cygpath -w "$PKG/hooks/ponytail-statusline.ps1")\"" '
+   --arg herdr "command -v powershell >/dev/null || exit 0; powershell -NoProfile -ExecutionPolicy Bypass -File \"$(cygpath -w "$PKG/hooks/herdr-agent-state.ps1")\" session" \
+   --arg usage "command -v powershell >/dev/null || exit 0; powershell -NoProfile -ExecutionPolicy Bypass -File \"$(cygpath -w "$PKG/hooks/claude-usage-context.ps1")\"" \
+   --arg status "command -v powershell >/dev/null || exec bash \"\$HOME/.claude/statusline-command.sh\"; powershell -ExecutionPolicy Bypass -File \"$(cygpath -w "$PKG/hooks/ponytail-statusline.ps1")\"" '
   def add($ev; $matcher; $cmd; $timeout):
     .hooks[$ev] = ((.hooks[$ev] // []) as $a
       | if any($a[]?.hooks[]?; .command == $cmd) then $a

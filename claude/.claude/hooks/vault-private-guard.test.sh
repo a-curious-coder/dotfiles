@@ -42,6 +42,15 @@ if command -v cygpath >/dev/null 2>&1; then
   ps "Get-Content '$P\\open.md'" 0
   ps 'Get-ChildItem C:\Windows | Select-Object -First 3' 0
 fi
+if command -v wslpath >/dev/null 2>&1 && [ -d /mnt/c/Windows ]; then
+  # WSL: the vault is on /mnt/c and CLAUDE_VAULT may come from the Windows settings as C:/x.
+  U=$V; V=$(mktemp -d -p /mnt/c/Users/callu/AppData/Local/Temp); mkdir -p "$V/sub"; cp "$U"/sub/*.md "$V/sub/"
+  M=$V; V=$(wslpath -m "$M")
+  t "{\"tool_name\":\"Read\",\"tool_input\":{\"file_path\":$(j "$M/sub/secret.md")}}" 2 "WSL: C:/ vault, /mnt/c path"
+  t "{\"tool_name\":\"Read\",\"tool_input\":{\"file_path\":$(j "${M/\/Users\//\/USERS\/}/sub/secret.md")}}" 2 "WSL: other letter case"
+  t "{\"tool_name\":\"Read\",\"tool_input\":{\"file_path\":$(j "$M/sub/open.md")}}" 0 "WSL: open note"
+  rm -rf "$M"; V=$U
+fi
 # A timed-out hook does not block, so a long command must finish inside the 10 s limit.
 long="$(printf 'word%s ' $(seq 1 1500)) $V/sub/secret.md"
 SECONDS=0
