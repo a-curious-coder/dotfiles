@@ -11,10 +11,12 @@ Paths are for the Mac. `dot` = `~/Projects/personal/dotfiles`. The rot check tes
 | page-drop: publishes HTML pages to the tailnet | hookd, on each `pages/` write; or `page-drop` | `~/.local/bin/page-drop`, `~/Projects/personal/dotfiles/pages-theme/RULES.md` |
 | herdr: runs the agent sessions | LaunchAgent at login | `~/.config/herdr/config.toml` |
 | VoiceType: voice control of herdr sessions | LaunchAgent; `install.sh` builds it | `~/Projects/personal/voice-type/README.md` |
+| brief: a vault note and a page with the one next move on PRs and reviews | `brief`; `brief text` for the list | `~/.local/bin/brief`, `~/.config/cards-canvas/brief_page.py` |
 | feed-watch: digest of new posts to learn from | LaunchAgent, 08:30, 12:30, 17:30 | `~/Projects/personal/feed-watch/sources.toml` |
 | commit-review: Callum reviews a commit in the browser | hook on `git commit` | `~/Projects/personal/commit-review/README.md` |
 | ai-doctor: checks and repairs this setup | session start | `~/.claude/hooks/ai-doctor.py` |
 | Skills (Whetstone: card work) | `/<name>` | `~/.claude/skills`, `~/Projects/personal/whetstone/README.md` |
+| Private feature maps across codebases | Automatic on relevant code tasks. Check source, update verified journeys and log local feedback. Codex `$feature-map`, Claude `/feature-map` | `~/.agents/skills/feature-map/SKILL.md`, `~/.claude/skills/feature-map/SKILL.md` |
 | Card gates before a commit or PR | by hand, in order | `~/Projects/personal/whetstone/PROTOCOL.md` |
 | sd: issue tracker, for all work that outlives a session | `sd`; `sd prime` at session start | `.seeds/` in each repo |
 | Rot check: CLAUDE.md and this map stay true | dotfiles gauntlet, `scripts/doctor.sh` | `~/Projects/personal/dotfiles/scripts/check-setup-claims.sh` |

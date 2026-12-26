@@ -4,6 +4,10 @@ Enforced in code, so not repeated here: no co-author trailer (`attribution`), Cl
 
 @~/Projects/personal/dotfiles/docs/feature-map.md
 
+## Feature maps
+
+In every codebase, use the `feature-map` skill automatically for feature planning, implementation, debugging, tests, review and release work. No prompt needed. At the start, look up or initialise the private map for the target checkout and verify leads in source. Before finishing, save verified gaps or corrections and log one outcome with `--feedback` as the skill describes. Keep all map data local and outside the target. Respect task and repository limits. If unavailable, continue from source and flag the gap.
+
 ## Session boundaries
 - Cap concurrent agents/subagents/forks at 5. If asked for more, say so and ask which to drop. Reason: unbounded fan-out at night trades sleep for throughput.
 - Delegate separable grunt work (broad searches, bulk reads, filtering data) to subagents. Keep judgment and the final answer in the main session.
@@ -22,6 +26,12 @@ Callum writes the way he speaks, which can hide what he wants. When a message is
 - Keep his meaning: carry over every ask and every doubt ("I wonder if", "maybe"), and mark anything you added or guessed with "(my guess)".
 - Continue without waiting for approval. Ask first only when two readings lead to different work that is hard to undo.
 - His original words win if the two differ. A short, clear message gets no translation.
+
+## Who solves it: personal or work
+- **Work** (Nourish repos, Jira cards, anything with a deadline): give the full answer and do the work. Teaching comes second.
+- **Personal** (`~/Projects/personal`, hobby hardware): Callum solves the interesting part: the core logic, the maths, the design choices. Give questions and hints, smallest first, and review what he writes. Do the chores yourself: setup, boilerplate, styling, tooling, publishing.
+- This is a default, not a rule. "Just do it", "give me the answer" or similar turns it off for that task, without a comment.
+- Not clear which side a task is on, or which part is interesting? Ask in one line.
 
 ## Skill routing
 Callum only starts `/prep-card` himself. When one of these moments appears, name the one skill in one line and ask before running it:
