@@ -22,13 +22,28 @@ onboarding = false
 # Accepts: hex (#rrggbb), named colors, rgb(r,g,b), or panel_bg = "reset"
 name = "gruvbox"
 auto_switch = false
-# [theme.custom]
-# panel_bg = "#100F0F"
-# accent = "#4385BE"
-# blue = "#4385BE"
-# green = "#879A39"
-# yellow = "#D0A215"
-# red = "#AF3029"
+# Flexoki on top of gruvbox. `office-theme` comments this block in and out: keep the markers.
+# >>> flexoki
+[theme.custom]
+panel_bg = "#100F0F"
+active_row_bg = "#282726"
+selection_bg = "#343331"
+surface0 = "#1C1B1A"
+surface1 = "#282726"
+surface_dim = "#100F0F"
+overlay0 = "#878580"
+overlay1 = "#9F9D96"
+text = "#CECDC3"
+subtext0 = "#B7B5AC"
+accent = "#4385BE"
+blue = "#4385BE"
+green = "#879A39"
+yellow = "#D0A215"
+red = "#D14D41"
+mauve = "#8B7EC8"
+teal = "#3AA99F"
+peach = "#DA702C"
+# <<< flexoki
 
 [terminal]
 # Executable used for new interactive panes.
@@ -243,7 +258,7 @@ description = "Claude account switcher / usage (clauth)"
 
 [ui]
 # Sidebar width (auto-scaled based on workspace names, this sets the default)
-# sidebar_width = 26
+sidebar_width = 34
 
 # Minimum sidebar width when expanded (columns)
 # sidebar_min_width = 18

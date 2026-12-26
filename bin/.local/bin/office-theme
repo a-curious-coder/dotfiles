@@ -1,34 +1,46 @@
 #!/usr/bin/env bash
-# office-theme  light | dark | flexoki
+# office-theme  [flexoki | gruvbox | light | dark]    no argument: flip between flexoki and gruvbox
 #
-# Switches ghostty and nvim together through the dotfiles' own switch points:
+# Switches ghostty, herdr and nvim together through the dotfiles' own switch points:
 #   ghostty: repoints themes/theme-current.conf (the active-theme pointer),
-#            then reloads it if it's the frontmost app (no CLI reload, so this
-#            best-effort sends its cmd+shift+, shortcut)
+#            then asks it to reload over AppleScript (macOS asks one time for permission)
+#   herdr:   comments the flexoki block in config.toml in or out, then reloads the
+#            running server (sessions carry on). light and dark leave herdr as it is:
+#            it has no dunder-mifflin theme.
 #   nvim:    writes ~/.config/nvim/theme, read on next launch
-# herdr isn't wired in: its [theme] block has no dunder-mifflin/flexoki theme.
 set -euo pipefail
 
-case "${1:-}" in
-  light)   g="theme-dunder-mifflin.conf";      n="flexoki-light" ;;
-  dark)    g="theme-dunder-mifflin-dark.conf"; n="flexoki-dark" ;;
-  flexoki) g="theme-flexoki.conf";             n="flexoki-dark" ;;
-  *) echo "usage: office-theme light|dark|flexoki" >&2; exit 1 ;;
+current="$HOME/.config/ghostty/themes/theme-current.conf"
+want=${1:-$(rg -q 'Flexoki' "$current" && echo gruvbox || echo flexoki)}
+
+case "$want" in
+  light)   g='config-file = theme-dunder-mifflin.conf';      n="flexoki-light" ;;
+  dark)    g='config-file = theme-dunder-mifflin-dark.conf'; n="flexoki-dark" ;;
+  flexoki) g='theme = "Flexoki Dark"';                       n="flexoki-dark" ;;
+  gruvbox) g='theme = "Gruvbox Dark"';                       n="habamax" ;;
+  *) echo "usage: office-theme [flexoki|gruvbox|light|dark]" >&2; exit 1 ;;
 esac
 
 # ">" writes through the stow symlink, preserving it
-{ printf '# Active theme pointer — set by `office-theme` (light|dark|flexoki).\n'
-  printf 'config-file = %s\n' "$g"
-} > "$HOME/.config/ghostty/themes/theme-current.conf"
+printf '# Active theme pointer — set by `office-theme`.\n%s\n' "$g" > "$current"
 
 printf '%s' "$n" > "$HOME/.config/nvim/theme"
 
-grel="open a new window or press cmd+shift+,"
-if osascript -e 'tell application "System Events" to name of first process whose frontmost is true' 2>/dev/null | rg -qi ghostty; then
-  osascript -e 'tell application "System Events" to keystroke "," using {command down, shift down}' 2>/dev/null \
-    && grel="reloaded" || grel="press cmd+shift+, (Accessibility not granted)"
+hrel="unchanged"
+herdr_cfg=$(readlink -f "$HOME/.config/herdr/config.toml" || true)
+if [[ -f "$herdr_cfg" && "$want" =~ ^(flexoki|gruvbox)$ ]]; then
+  # both edits do nothing when the block is already in that state
+  [ "$want" = flexoki ] && edit='s/^# //' || edit='s/^(?!#)/# /'
+  perl -pi -e "if (/^# >>> flexoki/ .. /^# <<< flexoki/) { $edit unless /^# (>>>|<<<) flexoki/ }" "$herdr_cfg"
+  herdr server reload-config >/dev/null 2>&1 && hrel="reloaded" || hrel="run: herdr server reload-config"
 fi
 
-echo "office-theme: switched to '$1'"
+grel="press cmd+shift+, in ghostty"
+if pgrep -x ghostty >/dev/null && osascript -e 'with timeout of 5 seconds
+  tell application "Ghostty" to perform action "reload_config" on terminal 1
+end timeout' >/dev/null 2>&1; then grel="reloaded"; fi
+
+echo "office-theme: switched to '$want'"
 echo "  ghostty -> $grel"
+echo "  herdr   -> $hrel"
 echo "  nvim    -> applies on next launch"
