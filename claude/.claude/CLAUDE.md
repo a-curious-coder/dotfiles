@@ -40,6 +40,13 @@ Callum only starts `/prep-card` himself. When one of these moments appears, name
 - About to commit or open a PR → the gates in Whetstone's `PROTOCOL.md`: see it work (customer-facing only: `start-runtime`, `ego-browser`), `teach-back`, then `mutate-changed`, then `code-review`. Its AI review came back clean → `ready-for-review`.
 - After a substantive explanation or fix → `knowledge-check`. Free time with no card → `study`.
 
+## Testing
+- Write and run critical tests only. A test is critical when its failure means a permission or privacy breach, data lost, corrupted or leaked, or a broken core flow. Skip tests for wording, layout and other details.
+- Never ship with zero tests. Each app must still start cleanly and set up a fresh database. When a card touches a repo whose `.claude/gauntlet` does not check this, add that check.
+- When a test fails, first decide whether the test or the code is wrong, and say which. Never weaken or delete a test only to make it pass.
+- Run a slow test suite in the background and continue other work while it runs.
+- Reason: an experiment (Clippings: "I cut Claude Code's testing by 75%") found that Claude spends about half its build time on tests, that most failing tests were wrong tests, and that zero tests broke app start and fresh-database setup.
+
 ## Git
 - Never run `git commit` or `git push` (including new branches) unless Callum says so in that instance. Staging and preparing a diff is fine. When asking, show `git diff --stat` and the key hunks.
 - One branch at a time. A fix unrelated to the current branch stays on it: no second branch, never a worktree. Mention it in the report.
