@@ -10,6 +10,8 @@ Paths are for the Mac. `dot` = `~/Projects/personal/dotfiles`. The rot check tes
 | hookd: answers the Stop and PostToolUse hooks | LaunchAgent at login | `~/Projects/personal/dotfiles/scripts/hookd.py`, `~/Projects/personal/dotfiles/scripts/hookd-setup.sh` |
 | page-drop: publishes HTML pages to the tailnet | hookd, on each `pages/` write; or `page-drop` | `~/.local/bin/page-drop`, `~/Projects/personal/dotfiles/pages-theme/RULES.md` |
 | herdr: runs the agent sessions | LaunchAgent at login | `~/.config/herdr/config.toml` |
+| The Windows PC and its WSL: herdr, Claude installs, drives, media, backups | read before work on groot-windows | `~/Projects/personal/dotfiles/docs/windows-pc.md` |
+| notify-discord: tells Callum a session is ready | `notify-discord "<message>"` | `~/Projects/personal/dotfiles/bin/.local/bin/notify-discord` |
 | VoiceType: voice control of herdr sessions | LaunchAgent; `install.sh` builds it | `~/Projects/personal/voice-type/README.md` |
 | brief: a vault note and a page with the one next move on PRs and reviews | `brief`; `brief text` for the list | `~/.local/bin/brief`, `~/.config/cards-canvas/brief_page.py` |
 | feed-watch: digest of new posts to learn from | LaunchAgent, 08:30, 12:30, 17:30 | `~/Projects/personal/feed-watch/sources.toml` |

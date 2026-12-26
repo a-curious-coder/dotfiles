@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# notify-discord <message>: post to Callum's Discord webhook (e.g. "herdr session ready").
+# The URL is a secret, so it lives outside git: ~/.config/notify/discord-webhook (Windows home on WSL).
+set -euo pipefail
+msg="${*:?usage: notify-discord <message>}"
+f="${DISCORD_WEBHOOK_FILE:-$HOME/.config/notify/discord-webhook}"
+[ -f "$f" ] || f=/mnt/c/Users/callu/.config/notify/discord-webhook
+url=$(tr -d '\r\n' < "$f")
+# Discord rejects content over 2000 characters.
+jq -n --arg c "${msg:0:1900}" '{content: $c}' |
+  curl -fsS -m 15 -H 'Content-Type: application/json' -d @- "$url"
